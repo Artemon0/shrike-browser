@@ -3,7 +3,7 @@
 ; Expects the staged distribution in ..\dist\shrike (scripts\package-windows.ps1).
 
 #define MyAppName "Shrike"
-#define MyAppVersion "1.0.4"
+#define MyAppVersion "1.0.5"
 #define MyAppPublisher "Shrike"
 #define MyAppURL "https://github.com/shrike-browser"
 #define MyAppExeName "shrike.exe"
@@ -27,7 +27,6 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=admin
-PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ChangesAssociations=yes
 ChangesEnvironment=yes

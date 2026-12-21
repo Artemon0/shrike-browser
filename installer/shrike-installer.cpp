@@ -1,6 +1,6 @@
 // Shrike Browser — standalone installer (C++20, Win32 API, no external dependencies)
 // Build (x64 Developer Command Prompt):
-//   cl.exe /nologo /std:c++20 /O2 /Fe:shrike-browser-1.0.4-windows-x64-setup.exe shrike-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib
+//   cl.exe /nologo /std:c++20 /O2 /Fe:shrike-browser-1.0.5-windows-x64-setup.exe shrike-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib advapi32.lib
 
 #define UNICODE
 #define _UNICODE
@@ -25,11 +25,12 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "Shlwapi.lib")
 #pragma comment(lib, "Version.lib")
+#pragma comment(lib, "advapi32.lib")
 
 namespace fs = std::filesystem;
 
 static const wchar_t* APP_NAME = L"Shrike Browser";
-static const wchar_t* APP_VERSION = L"1.0.4";
+static const wchar_t* APP_VERSION = L"1.0.5";
 static const wchar_t* REG_UNINST = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Shrike Browser";
 static const wchar_t* REG_PATHS = L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\shrike.exe";
 
@@ -51,6 +52,32 @@ static std::wstring GetExeDir() {
     GetModuleFileNameW(nullptr, buf, MAX_PATH);
     fs::path p(buf);
     return p.parent_path().wstring();
+}
+
+static bool IsRunningElevated() {
+    HANDLE token = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
+    TOKEN_ELEVATION elevation{};
+    DWORD size = sizeof(elevation);
+    const bool elevated =
+            GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size) &&
+            elevation.TokenIsElevated != 0;
+    CloseHandle(token);
+    return elevated;
+}
+
+static bool RelaunchElevated(int nShow) {
+    wchar_t exePath[MAX_PATH];
+    if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) == 0) return false;
+    SHELLEXECUTEINFOW info{};
+    info.cbSize = sizeof(info);
+    info.fMask = SEE_MASK_NOCLOSEPROCESS;
+    info.lpVerb = L"runas";
+    info.lpFile = exePath;
+    info.nShow = nShow;
+    if (!ShellExecuteExW(&info)) return false;
+    if (info.hProcess) CloseHandle(info.hProcess);
+    return true;
 }
 
 static std::wstring DefaultInstallDir() {
@@ -356,6 +383,17 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR, int nShow) {
+    // Writing HKLM registry keys requires administrator privileges. Request
+    // elevation up front so installation does not fail partway through.
+    if (!IsRunningElevated()) {
+        if (RelaunchElevated(nShow)) return 0;
+        MessageBoxW(nullptr,
+                    L"Administrator privileges are required to install Shrike Browser.",
+                    (std::wstring(APP_NAME) + L" " + APP_VERSION).c_str(),
+                    MB_OK | MB_ICONERROR);
+        return 1;
+    }
+
     OleInitialize(nullptr);
 
     WNDCLASSEXW wc = {sizeof(wc)};
@@ -367,8 +405,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR, int nShow) {
     wc.lpszClassName = L"ShrikeInstallerClass";
     RegisterClassExW(&wc);
 
+    const std::wstring title = std::wstring(APP_NAME) + L" " + APP_VERSION + L" - Setup";
     hWnd = CreateWindowExW(WS_EX_APPWINDOW, L"ShrikeInstallerClass",
-                           APP_NAME L" " APP_VERSION L" — Setup",
+                           title.c_str(),
                            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                            CW_USEDEFAULT, CW_USEDEFAULT, 600, 460,
                            nullptr, nullptr, hInst, nullptr);

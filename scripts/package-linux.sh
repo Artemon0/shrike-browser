@@ -16,7 +16,7 @@ if [[ -z "${VERSION}" ]]; then
   VERSION="$(sed -n 's/^project(shrike_browser VERSION \([^ ]*\).*/\1/p' "${REPO_ROOT}/CMakeLists.txt" | head -n1)"
 fi
 if [[ -z "${VERSION}" ]]; then
-  VERSION="1.0.4"
+  VERSION="1.0.5"
 fi
 ARCH="x64"
 DEB_ARCH="amd64"
