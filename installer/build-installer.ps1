@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # Shrike Browser — Inno Setup installer build script.
 # Stages a clean distribution (if needed) and compiles installer/shrike-installer.iss
-# into dist/shrike-setup.exe.
+# into dist/shrike-browser-<version>-windows-x64-setup.exe.
 
 $ErrorActionPreference = "Stop"
 
@@ -55,8 +55,9 @@ Write-Host "Compiling installer..." -ForegroundColor Cyan
 & $iscc $issScript
 $exitCode = $LASTEXITCODE
 
+$appVersion = (Select-String -Path $issScript -Pattern '^#define\s+MyAppVersion\s+"([^"]+)"').Matches[0].Groups[1].Value
+$out = Join-Path $repoRoot "dist\shrike-browser-$appVersion-windows-x64-setup.exe"
 if ($exitCode -eq 0) {
-    $out = Join-Path $repoRoot "dist\shrike-setup.exe"
     Write-Host "Done: $out" -ForegroundColor Green
 } else {
     Write-Error "Installer build failed (exit code $exitCode)."

@@ -57,7 +57,7 @@ cmake --build build --target shrike
 # Stage a clean dist\shrike\ directory
 .\scripts\package-windows.ps1
 
-# Build dist\shrike-setup.exe with Inno Setup 6 (winget install JRSoftware.InnoSetup)
+# Build dist\shrike-browser-1.0.3-windows-x64-setup.exe with Inno Setup 6 (winget install JRSoftware.InnoSetup)
 .\installer\build-installer.ps1
 ```
 
@@ -95,15 +95,15 @@ cmake --build build --target shrike
 
 ```bash
 ./scripts/package-linux.sh
-# Produces dist/shrike-1.0.0-linux-x64.tar.gz and (if dpkg-deb is installed)
-# dist/shrike_1.0.0_amd64.deb
+# Produces dist/shrike-browser-1.0.3-linux-x64.tar.gz and (if dpkg-deb is installed)
+# dist/shrike-browser_1.0.3_amd64.deb
 ```
 
 ## Continuous integration and releases
 
 `.github/workflows/release.yml` runs on pushes to `main`, on pushes of version tags (`v*`), and manually via `workflow_dispatch`:
 
-- **Windows job:** installs CEF, configures and builds with CMake/Ninja, stages `dist/shrike`, compiles `dist/shrike-setup.exe` with Inno Setup, and uploads it as a release artifact.
+- **Windows job:** installs CEF, configures and builds with CMake/Ninja, stages `dist/shrike`, compiles `dist/shrike-browser-1.0.3-windows-x64-setup.exe` with Inno Setup, and uploads it as a release artifact.
 - **Linux job:** installs X11/gdk-pixbuf dependencies and CEF, builds, runs `scripts/package-linux.sh`, and uploads the `.tar.gz` and `.deb` artifacts.
 - **Release job:** for `v*` tags only, creates a GitHub Release and attaches all built packages.
 
@@ -111,8 +111,8 @@ cmake --build build --target shrike
 # Push the code first (this also triggers a build on main),
 # then push the version tag to publish the GitHub Release:
 git push origin main
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.3
+git push origin v1.0.3
 ```
 
 > If a tag was pushed in the same commit that introduced `.github/workflows/release.yml`, GitHub registers the workflow just after processing the push event and that first tag run may not appear. Push a subsequent commit/tag (or run the workflow via **Actions → Build and Release → Run workflow**).

@@ -2,7 +2,7 @@
 
 ## Files
 - `installer/shrike-installer.iss` — Inno Setup script with a modern UI
-- `installer/build-installer.ps1` — builds `dist/shrike-setup.exe`
+- `installer/build-installer.ps1` — builds `dist/shrike-browser-<version>-windows-x64-setup.exe`
 - `installer/shrike-installer.cpp` — optional standalone Win32 installer (no external tools)
 - `installer/shrike-installer.nsis` — alternative NSIS script
 - `scripts/package-windows.ps1` — stages a clean `dist/shrike/` distribution
@@ -35,7 +35,7 @@
 .\scripts\package-windows.ps1
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\shrike-installer.iss
 ```
-The result is written to `dist\shrike-setup.exe`.
+The result is written to `dist\shrike-browser-<version>-windows-x64-setup.exe`.
 
 ## Installation layout
 All files from `dist\shrike\` are copied into the folder chosen by the user.

@@ -10,7 +10,7 @@
 
 !define PRODUCT_NAME "Shrike Browser"
 !define PRODUCT_PUBLISHER "Shrike"
-!define PRODUCT_VERSION "1.0.0"
+!define PRODUCT_VERSION "1.0.3"
 !define PRODUCT_INSTALL_REG_KEY "Software\Microsoft\Windows\CurrentVersion\App Paths\shrike.exe"
 !define PRODUCT_UNINST_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Shrike Browser"
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"
@@ -18,7 +18,7 @@
 !define MUI_ABORTWARNING
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
-OutFile "..\dist\shrike-setup-nsis.exe"
+OutFile "..\dist\shrike-browser-${PRODUCT_VERSION}-windows-x64-setup-nsis.exe"
 InstallDir "$PROGRAMFILES64\Shrike Browser"
 RequestExecutionLevel admin
 ShowInstDetails show

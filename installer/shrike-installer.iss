@@ -3,7 +3,7 @@
 ; Expects the staged distribution in ..\dist\shrike (scripts\package-windows.ps1).
 
 #define MyAppName "Shrike"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "Shrike"
 #define MyAppURL "https://github.com/shrike-browser"
 #define MyAppExeName "shrike.exe"
@@ -21,7 +21,7 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..\dist
-OutputBaseFilename=shrike-setup
+OutputBaseFilename=shrike-browser-{#MyAppVersion}-windows-x64-setup
 SetupIconFile=..\resources\shrike.ico
 Compression=lzma
 SolidCompression=yes

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packages the Linux build of Shrike Browser into dist/:
-#   - dist/shrike-<version>-linux-x64.tar.gz
-#   - dist/shrike_<version>_amd64.deb (when dpkg-deb is available)
+#   - dist/shrike-browser-<version>-linux-x64.tar.gz
+#   - dist/shrike-browser_<version>_amd64.deb (when dpkg-deb is available)
 #
 # Expects a completed build in build/ (scripts run from the repository root).
 
@@ -11,7 +11,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BUILD_DIR="${REPO_ROOT}/build"
 DIST_DIR="${REPO_ROOT}/dist"
-VERSION="${SHRIKE_VERSION:-1.0.0}"
+VERSION="${SHRIKE_VERSION:-}"
+if [[ -z "${VERSION}" ]]; then
+  VERSION="$(sed -n 's/^project(shrike_browser VERSION \([^ ]*\).*/\1/p' "${REPO_ROOT}/CMakeLists.txt" | head -n1)"
+fi
+if [[ -z "${VERSION}" ]]; then
+  VERSION="1.0.3"
+fi
 ARCH="x64"
 DEB_ARCH="amd64"
 
@@ -61,7 +67,7 @@ if [[ -f "${REPO_ROOT}/resources/shrike.png" ]]; then
 fi
 
 mkdir -p "${DIST_DIR}"
-TARBALL="${DIST_DIR}/shrike-${VERSION}-linux-${ARCH}.tar.gz"
+TARBALL="${DIST_DIR}/shrike-browser-${VERSION}-linux-${ARCH}.tar.gz"
 tar -C "${STAGE_ROOT}" -czf "${TARBALL}" shrike
 echo "Created ${TARBALL}"
 
@@ -97,7 +103,7 @@ Description: Fast lightweight Chromium-based web browser with built-in ad blocki
  filter-list ad blocker.
 EOF
 
-  DEB_PATH="${DIST_DIR}/shrike_${VERSION}_${DEB_ARCH}.deb"
+  DEB_PATH="${DIST_DIR}/shrike-browser_${VERSION}_${DEB_ARCH}.deb"
   dpkg-deb --build "${DEB_ROOT}" "${DEB_PATH}"
   echo "Created ${DEB_PATH}"
 else

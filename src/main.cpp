@@ -22,7 +22,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR /
     settings.multi_threaded_message_loop = false;
     settings.log_severity = LOGSEVERITY_WARNING;
     settings.chrome_app_icon_id = 1;
-    CefString(&settings.user_agent_product) = "Shrike/1.0.0";
+    CefString(&settings.user_agent_product) = "Shrike/" SHRIKE_VERSION;
     CefString(&settings.root_cache_path) = shrike::platform::UserDataDir();
 
     if (!CefInitialize(main_args, settings, app, nullptr)) {
@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
     settings.no_sandbox = true;
     settings.multi_threaded_message_loop = false;
     settings.log_severity = LOGSEVERITY_WARNING;
-    CefString(&settings.user_agent_product) = "Shrike/1.0.0";
+    CefString(&settings.user_agent_product) = "Shrike/" SHRIKE_VERSION;
     CefString(&settings.root_cache_path) = shrike::platform::UserDataDir();
 
     if (!CefInitialize(main_args, settings, app, nullptr)) {

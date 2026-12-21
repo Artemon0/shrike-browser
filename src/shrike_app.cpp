@@ -97,7 +97,8 @@ namespace shrike {
 #endif
         command_line->AppendSwitchWithValue("user-agent", "Mozilla/5.0 (" + platform_token +
                                                                   ") AppleWebKit/537.36 (KHTML, like Gecko) "
-                                                                  "Shrike/1.0.0 Safari/537.36");
+                                                                  "Shrike/" SHRIKE_VERSION
+                                                                  " Safari/537.36");
 
     }
 
