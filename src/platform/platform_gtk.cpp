@@ -166,6 +166,61 @@ namespace shrike::platform {
         return {};
     }
 
+    std::string NewTabPagePath() {
+        const std::filesystem::path exe_dir = GetExecutableDir();
+        const std::filesystem::path cwd = std::filesystem::current_path();
+        const std::vector<std::filesystem::path> candidates = {
+                exe_dir / "resources" / "newtab.html",
+                exe_dir / ".." / "resources" / "newtab.html",
+                exe_dir / ".." / "share" / "shrike" / "resources" / "newtab.html",
+                cwd / "resources" / "newtab.html",
+                "/usr/share/shrike/resources/newtab.html",
+        };
+        for (const auto &candidate: candidates) {
+            std::error_code ec;
+            if (std::filesystem::is_regular_file(candidate, ec)) {
+                return std::filesystem::weakly_canonical(candidate, ec).string();
+            }
+        }
+        return {};
+    }
+
+    std::string NewTabPageUrl() {
+        const std::string path = NewTabPagePath();
+        if (path.empty()) return {};
+        std::string url = "file:///";
+        for (size_t i = 0; i < path.size(); ++i) {
+            char c = path[i];
+            if (i == 0 && c == '/') continue;
+            const unsigned char uc = static_cast<unsigned char>(c);
+            const bool safe = (uc >= 'A' && uc <= 'Z') || (uc >= 'a' && uc <= 'z') || (uc >= '0' && uc <= '9') ||
+                              c == '-' || c == '_' || c == '.' || c == '~' || c == '/' || c == ':';
+            if (safe) {
+                url.push_back(c);
+            } else {
+                static const char hex[] = "0123456789ABCDEF";
+                url.push_back('%');
+                url.push_back(hex[(uc >> 4) & 0xF]);
+                url.push_back(hex[uc & 0xF]);
+            }
+        }
+        return url;
+    }
+
+    std::string AdblockAllowlistPath() {
+        const std::filesystem::path dir = GetDataHome() / "ShrikeBrowser";
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        return (dir / "adblock_allowlist.txt").string();
+    }
+
+    std::string AdblockStatsPath() {
+        const std::filesystem::path dir = GetDataHome() / "ShrikeBrowser";
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        return (dir / "adblock_stats.tsv").string();
+    }
+
     void ConfigureProcess() {
         // No global process configuration needed on Linux.
     }

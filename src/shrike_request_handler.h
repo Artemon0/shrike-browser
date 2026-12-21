@@ -4,6 +4,7 @@
 #include <string>
 
 #include "adblock_engine.h"
+#include "adblock_settings.h"
 #include "include/cef_request_handler.h"
 #include "include/cef_resource_request_handler.h"
 
@@ -11,13 +12,15 @@ namespace shrike {
 
     class ShrikeResourceRequestHandler : public CefResourceRequestHandler {
     public:
-        explicit ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine);
+        explicit ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine,
+                                              AdblockSettings *adblock_settings = nullptr);
 
         ReturnValue OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
                                          CefRefPtr<CefRequest> request, CefRefPtr<CefCallback> callback) override;
 
     private:
         const AdblockEngine *adblock_engine_;
+        AdblockSettings *adblock_settings_;
 
         IMPLEMENT_REFCOUNTING(ShrikeResourceRequestHandler);
     };
@@ -26,7 +29,9 @@ namespace shrike {
     public:
         using OpenUrlCallback = std::function<void(CefRefPtr<CefBrowser>, const std::string &)>;
 
-        explicit ShrikeRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url = nullptr);
+        explicit ShrikeRequestHandler(const AdblockEngine *adblock_engine,
+                                      AdblockSettings *adblock_settings = nullptr,
+                                      OpenUrlCallback open_url = nullptr);
 
         CefRefPtr<CefResourceRequestHandler>
         GetResourceRequestHandler(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,

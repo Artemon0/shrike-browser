@@ -1,6 +1,7 @@
 #pragma once
 
 #include "adblock_engine.h"
+#include "adblock_settings.h"
 #include "include/cef_app.h"
 #include "include/cef_render_process_handler.h"
 #include "include/cef_resource_bundle_handler.h"
@@ -12,7 +13,7 @@ namespace shrike {
                        public CefRenderProcessHandler,
                        public CefResourceBundleHandler {
     public:
-        ShrikeApp() = default;
+        ShrikeApp();
 
         CefRefPtr<CefBrowserProcessHandler> GetBrowserProcessHandler() override { return this; }
         CefRefPtr<CefRenderProcessHandler> GetRenderProcessHandler() override { return this; }
@@ -36,6 +37,7 @@ namespace shrike {
 
     private:
         AdblockEngine adblock_engine_;
+        AdblockSettings adblock_settings_;
         bool cosmetic_engine_loaded_ = false;
 
         IMPLEMENT_REFCOUNTING(ShrikeApp);

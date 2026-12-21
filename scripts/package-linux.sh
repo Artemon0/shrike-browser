@@ -16,7 +16,7 @@ if [[ -z "${VERSION}" ]]; then
   VERSION="$(sed -n 's/^project(shrike_browser VERSION \([^ ]*\).*/\1/p' "${REPO_ROOT}/CMakeLists.txt" | head -n1)"
 fi
 if [[ -z "${VERSION}" ]]; then
-  VERSION="1.0.3"
+  VERSION="1.0.4"
 fi
 ARCH="x64"
 DEB_ARCH="amd64"
@@ -64,6 +64,9 @@ else
 fi
 if [[ -f "${REPO_ROOT}/resources/shrike.png" ]]; then
   cp "${REPO_ROOT}/resources/shrike.png" "${APP_DIR}/resources/"
+fi
+if [[ -f "${REPO_ROOT}/resources/newtab.html" ]]; then
+  cp "${REPO_ROOT}/resources/newtab.html" "${APP_DIR}/resources/"
 fi
 
 mkdir -p "${DIST_DIR}"

@@ -29,7 +29,7 @@ namespace shrike {
                           public CefDisplayHandler,
                           public CefCommandHandler {
     public:
-        explicit ShrikeClient(const AdblockEngine *adblock_engine);
+        explicit ShrikeClient(const AdblockEngine *adblock_engine, AdblockSettings *adblock_settings = nullptr);
 
         CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override { return this; }
         CefRefPtr<CefLoadHandler> GetLoadHandler() override { return this; }
@@ -61,6 +61,7 @@ namespace shrike {
 
     private:
         CefRefPtr<ShrikeRequestHandler> request_handler_;
+        AdblockSettings *adblock_settings_;
         std::list<CefRefPtr<CefBrowser>> browsers_;
         bool branded_ = false;
 

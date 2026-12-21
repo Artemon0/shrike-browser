@@ -1,6 +1,6 @@
 // Shrike Browser — standalone installer (C++20, Win32 API, no external dependencies)
 // Build (x64 Developer Command Prompt):
-//   cl.exe /nologo /std:c++20 /O2 /Fe:shrike-browser-1.0.3-windows-x64-setup.exe shrike-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib
+//   cl.exe /nologo /std:c++20 /O2 /Fe:shrike-browser-1.0.4-windows-x64-setup.exe shrike-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib
 
 #define UNICODE
 #define _UNICODE
@@ -29,7 +29,7 @@
 namespace fs = std::filesystem;
 
 static const wchar_t* APP_NAME = L"Shrike Browser";
-static const wchar_t* APP_VERSION = L"1.0.3";
+static const wchar_t* APP_VERSION = L"1.0.4";
 static const wchar_t* REG_UNINST = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Shrike Browser";
 static const wchar_t* REG_PATHS = L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\shrike.exe";
 

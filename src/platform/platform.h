@@ -42,6 +42,16 @@ namespace shrike::platform {
     // (resources/adguard/filters).
     std::string AdGuardFiltersDir();
 
+    // Path to the bundled local new tab page (resources/newtab.html).
+    std::string NewTabPagePath();
+
+    // file:// URL of the bundled local new tab page, or an empty string.
+    std::string NewTabPageUrl();
+
+    // Per-user ad-blocking settings and statistics files.
+    std::string AdblockAllowlistPath();
+    std::string AdblockStatsPath();
+
     // Performs early, platform-specific process configuration (DPI awareness,
     // AppUserModelID, ...). Call once at startup.
     void ConfigureProcess();

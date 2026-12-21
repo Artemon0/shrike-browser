@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+  :root {
+    --bg: #18181b;
+    --panel: #202024;
+    --panel-hover: #2a2a30;
+    --border: #34343c;
+    --text: #eaeaf0;
+    --muted: #9b9ba8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% -10%, #1e293b 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  main {
+    width: min(860px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 64px 0 48px;
+  }
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  header img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 14px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .search {
+    display: flex;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .search input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font-size: 16px;
+    padding: 10px 8px;
+  }
+  .search select {
+    background: var(--panel-hover);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 20px;
+    cursor: pointer;
+  }
+  .search button:hover { background: var(--accent-hover); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .tile:hover {
+    background: var(--panel-hover);
+    border-color: #4b5563;
+    transform: translateY(-1px);
+  }
+  .tile .badge {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #2d3748;
+    font-weight: 700;
+    font-size: 12px;
+    color: #93c5fd;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .stats {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 16px;
+  }
+  .stat strong {
+    display: block;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .add-row input {
+    flex: 1;
+    min-width: 0;
+    background: #18181b;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .add-row input:focus { border-color: var(--accent); }
+  .add-row button {
+    border: 0;
+    border-radius: 9px;
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .add-row button:hover { background: var(--accent-hover); }
+  .allowlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .allowlist li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .allowlist li:first-child { border-top: 0; }
+  .allowlist button {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .allowlist button:hover {
+    color: #fca5a5;
+    border-color: var(--danger);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 4px 0 2px;
+  }
+  .note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .error { color: #fca5a5; font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="shrike.png" alt="Shrike" onerror="this.style.display='none'">
+    <h1>Shrike Browser</h1>
+    <p>Fast, private browsing with built-in ad blocking</p>
+  </header>
+
+  <form class="search" id="search-form" autocomplete="off">
+    <input type="text" id="query" placeholder="Search or enter address" aria-label="Search" autofocus>
+    <select id="engine" aria-label="Search engine">
+      <option value="ddg">DuckDuckGo</option>
+      <option value="google">Google</option>
+      <option value="bing">Bing</option>
+      <option value="yandex">Yandex</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+
+  <nav class="grid" aria-label="Quick links">
+    <a class="tile" href="https://github.com/"><span class="badge">G</span>GitHub</a>
+    <a class="tile" href="https://www.youtube.com/"><span class="badge">Y</span>YouTube</a>
+    <a class="tile" href="https://www.reddit.com/"><span class="badge">R</span>Reddit</a>
+    <a class="tile" href="https://en.wikipedia.org/"><span class="badge">W</span>Wikipedia</a>
+    <a class="tile" href="https://news.ycombinator.com/"><span class="badge">H</span>Hacker News</a>
+    <a class="tile" href="https://habr.com/"><span class="badge">Х</span>Habr</a>
+  </nav>
+
+  <section class="panel" aria-label="Ad blocking">
+    <h2>Ad blocking</h2>
+    <div class="stats">
+      <div class="stat"><strong id="blocked">0</strong><span>requests blocked</span></div>
+      <div class="stat"><strong id="rules">0</strong><span>network rules loaded</span></div>
+    </div>
+    <div class="add-row">
+      <input type="text" id="allow-add" placeholder="example.com" aria-label="Allowlist domain">
+      <button type="button" id="allow-add-btn">Allowlist site</button>
+    </div>
+    <div class="error" id="allow-error"></div>
+    <ul class="allowlist" id="allowlist"></ul>
+    <p class="note">Sites in the allowlist are excluded from ad blocking. Changes apply to the
+      browser within a second; reload open tabs to see them immediately.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var engines = {
+    ddg: "https://duckduckgo.com/?q=",
+    google: "https://www.google.com/search?q=",
+    bing: "https://www.bing.com/search?q=",
+    yandex: "https://yandex.com/search/?text="
+  };
+
+  var engineSelect = document.getElementById("engine");
+  var queryInput = document.getElementById("query");
+  var form = document.getElementById("search-form");
+
+  try {
+    var saved = localStorage.getItem("shrike.searchEngine");
+    if (saved && engines[saved]) engineSelect.value = saved;
+  } catch (e) {}
+
+  engineSelect.addEventListener("change", function () {
+    try { localStorage.setItem("shrike.searchEngine", engineSelect.value); } catch (e) {}
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var text = queryInput.value.trim();
+    if (!text) return;
+    var base = engines[engineSelect.value] || engines.ddg;
+    if (/^https?:\/\//i.test(text)) {
+      window.location.href = text;
+      return;
+    }
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text) && text.indexOf(" ") === -1) {
+      window.location.href = "https://" + text;
+      return;
+    }
+    window.location.href = base + encodeURIComponent(text);
+  });
+
+  var blockedEl = document.getElementById("blocked");
+  var rulesEl = document.getElementById("rules");
+  var allowListEl = document.getElementById("allowlist");
+  var allowInput = document.getElementById("allow-add");
+  var allowBtn = document.getElementById("allow-add-btn");
+  var allowError = document.getElementById("allow-error");
+
+  function renderState() {
+    if (!window.shrike) {
+      allowListEl.innerHTML = '<li class="empty">Native settings bridge is not available.</li>';
+      return;
+    }
+    var state = { blocked: 0, rules: 0, allowlist: [] };
+    try {
+      state = JSON.parse(window.shrike.getState());
+    } catch (e) {}
+    blockedEl.textContent = String(state.blocked || 0);
+    rulesEl.textContent = String(state.rules || 0);
+    allowListEl.textContent = "";
+    var list = state.allowlist || [];
+    if (list.length === 0) {
+      var empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "No allowlisted sites yet.";
+      allowListEl.appendChild(empty);
+      return;
+    }
+    list.forEach(function (domain) {
+      var li = document.createElement("li");
+      var label = document.createElement("span");
+      label.textContent = domain;
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", function () {
+        if (window.shrike) {
+          window.shrike.removeAllowlist(domain);
+          renderState();
+        }
+      });
+      li.appendChild(label);
+      li.appendChild(remove);
+      allowListEl.appendChild(li);
+    });
+  }
+
+  function addDomain() {
+    allowError.textContent = "";
+    var value = allowInput.value.trim();
+    if (!value) return;
+    if (!window.shrike) {
+      allowError.textContent = "Native settings bridge is not available.";
+      return;
+    }
+    if (!window.shrike.addAllowlist(value)) {
+      allowError.textContent = "Enter a valid domain, for example example.com";
+      return;
+    }
+    allowInput.value = "";
+    renderState();
+  }
+
+  allowBtn.addEventListener("click", addDomain);
+  allowInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addDomain();
+    }
+  });
+
+  renderState();
+})();
+</script>
+</body>
+</html>

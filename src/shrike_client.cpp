@@ -62,6 +62,11 @@ namespace shrike {
                    command_id == kMoveTabToNewWindow || command_id == kOpenInChrome;
         }
 
+        bool IsDefaultNewTabUrl(const std::string &url) {
+            return url.empty() || url == "about:blank" || url == "chrome://newtab/" || url == "chrome://newtab" ||
+                   url.rfind("chrome://newtab", 0) == 0 || url.rfind("chrome-search://local-ntp", 0) == 0;
+        }
+
     } // namespace
 
     void OpenUrlInNewTab(CefRefPtr<CefBrowser> browser, const std::string &url) {
@@ -86,11 +91,12 @@ namespace shrike {
         LoadUrl(browser, url);
     }
 
-    ShrikeClient::ShrikeClient(const AdblockEngine *adblock_engine) :
+    ShrikeClient::ShrikeClient(const AdblockEngine *adblock_engine, AdblockSettings *adblock_settings) :
         request_handler_(new ShrikeRequestHandler(
-                adblock_engine, [](CefRefPtr<CefBrowser> browser, const std::string &url) {
+                adblock_engine, adblock_settings, [](CefRefPtr<CefBrowser> browser, const std::string &url) {
                     OpenUrlInNewTab(browser, url);
-                })) {}
+                })),
+        adblock_settings_(adblock_settings) {}
 
     void ShrikeClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
         CEF_REQUIRE_UI_THREAD();
@@ -112,6 +118,14 @@ namespace shrike {
             PendingTab pending = std::move(g_pending_tabs.front());
             g_pending_tabs.pop_front();
             LoadUrl(browser, pending.url);
+        } else if (browser && browser->GetMainFrame()) {
+            // Tabs opened from Chrome UI (Ctrl+T, the + button) start on Chromium's
+            // built-in new tab page. Replace it with Shrike's local new tab page.
+            const std::string url = browser->GetMainFrame()->GetURL().ToString();
+            const std::string new_tab_url = platform::NewTabPageUrl();
+            if (!new_tab_url.empty() && IsDefaultNewTabUrl(url)) {
+                LoadUrl(browser, new_tab_url);
+            }
         }
     }
 
@@ -130,6 +144,7 @@ namespace shrike {
         }
         if (--g_live_browsers <= 0) {
             g_live_browsers = 0;
+            if (adblock_settings_ != nullptr) adblock_settings_->MaybeFlushStats(true);
             CefQuitMessageLoop();
         }
     }

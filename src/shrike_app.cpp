@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "include/cef_browser.h"
+#include "include/cef_v8.h"
 #include "include/cef_command_line.h"
 #include "include/cef_id_mappers.h"
 #include "include/cef_request_context.h"
@@ -15,6 +16,95 @@
 
 namespace shrike {
     namespace {
+
+        std::string EscapeJson(const std::string &input) {
+            std::string out;
+            out.reserve(input.size() + 8);
+            for (const char c: input) {
+                switch (c) {
+                    case '\\': out += "\\\\"; break;
+                    case '"': out += "\\\""; break;
+                    case '\n': out += "\\n"; break;
+                    case '\r': out += "\\r"; break;
+                    case '\t': out += "\\t"; break;
+                    default:
+                        if (static_cast<unsigned char>(c) < 0x20) {
+                            char buf[8];
+                            std::snprintf(buf, sizeof(buf), "\\u%04x", static_cast<unsigned char>(c));
+                            out += buf;
+                        } else {
+                            out.push_back(c);
+                        }
+                }
+            }
+            return out;
+        }
+
+        class ShrikeApiV8Handler : public CefV8Handler {
+        public:
+            explicit ShrikeApiV8Handler(AdblockSettings *settings) : settings_(settings) {}
+
+            bool Execute(const CefString &name, CefRefPtr<CefV8Value> /*object*/,
+                         const CefV8ValueList &arguments, CefRefPtr<CefV8Value> &retval,
+                         CefString &exception) override {
+                if (settings_ == nullptr) {
+                    retval = CefV8Value::CreateNull();
+                    return true;
+                }
+                const std::string method = name.ToString();
+                if (method == "getState") {
+                    settings_->LoadStats();
+                    settings_->LoadAllowlist();
+                    const std::vector<std::string> allowlist = settings_->Allowlist();
+                    std::string json = "{\"blocked\":" + std::to_string(settings_->BlockedCount()) +
+                                       ",\"rules\":" + std::to_string(settings_->RulesCount()) +
+                                       ",\"allowlist\":[";
+                    for (size_t i = 0; i < allowlist.size(); ++i) {
+                        if (i > 0) json.push_back(',');
+                        json += "\"" + EscapeJson(allowlist[i]) + "\"";
+                    }
+                    json += "]}";
+                    retval = CefV8Value::CreateString(json);
+                    return true;
+                }
+                if (method == "addAllowlist" || method == "removeAllowlist") {
+                    if (arguments.empty() || !arguments[0]->IsString()) {
+                        retval = CefV8Value::CreateBool(false);
+                        return true;
+                    }
+                    const std::string value = arguments[0]->GetStringValue().ToString();
+                    const bool ok = method == "addAllowlist" ? settings_->AddAllowlistEntry(value)
+                                                              : settings_->RemoveAllowlistEntry(value);
+                    retval = CefV8Value::CreateBool(ok);
+                    return true;
+                }
+                exception = "Unknown Shrike API method";
+                return false;
+            }
+
+        private:
+            AdblockSettings *settings_;
+            IMPLEMENT_REFCOUNTING(ShrikeApiV8Handler);
+        };
+
+        void BindShrikeApi(CefRefPtr<CefV8Context> context, AdblockSettings *settings) {
+            if (!context) return;
+            CefRefPtr<CefV8Value> window = context->GetGlobal();
+            if (!window) return;
+            CefRefPtr<CefV8Handler> handler(new ShrikeApiV8Handler(settings));
+            CefRefPtr<CefV8Value> api = CefV8Value::CreateObject(nullptr, nullptr);
+            api->SetValue("getState", CefV8Value::CreateFunction("getState", handler),
+                          V8_PROPERTY_ATTRIBUTE_NONE);
+            api->SetValue("addAllowlist", CefV8Value::CreateFunction("addAllowlist", handler),
+                          V8_PROPERTY_ATTRIBUTE_NONE);
+            api->SetValue("removeAllowlist", CefV8Value::CreateFunction("removeAllowlist", handler),
+                          V8_PROPERTY_ATTRIBUTE_NONE);
+            window->SetValue("shrike", api, V8_PROPERTY_ATTRIBUTE_NONE);
+        }
+
+        bool IsLocalNewTabUrl(const std::string &url) {
+            return url.rfind("file://", 0) == 0 && url.find("newtab.html") != std::string::npos;
+        }
 
         std::string Base64Encode(const std::string &input) {
             static constexpr char kAlphabet[] =
@@ -68,10 +158,16 @@ namespace shrike {
 
     } // namespace
 
+    ShrikeApp::ShrikeApp() {
+        adblock_settings_.Configure(platform::AdblockAllowlistPath(), platform::AdblockStatsPath());
+        adblock_settings_.LoadAllowlist();
+        adblock_settings_.LoadStats();
+    }
+
     CefRefPtr<CefClient> ShrikeApp::GetDefaultClient() {
         // Used by Chrome style for every tab created via the Chrome UI (Ctrl+T, the
         // new-tab button, popups that we redirect to tabs, etc.).
-        return new ShrikeClient(&adblock_engine_);
+        return new ShrikeClient(&adblock_engine_, &adblock_settings_);
     }
 
     void ShrikeApp::OnBeforeCommandLineProcessing(const CefString &process_type,
@@ -112,6 +208,7 @@ namespace shrike {
         if (!filters_dir.empty()) {
             adblock_engine_.LoadFromDirectory(filters_dir, AdblockEngine::LoadMode::NetworkOnly);
         }
+        adblock_settings_.SetRulesCount(adblock_engine_.NetworkRuleCount());
         std::fprintf(stderr, "[shrike] native ad blocker: %zu network rules loaded\n",
                      adblock_engine_.NetworkRuleCount());
 
@@ -143,7 +240,8 @@ namespace shrike {
         CefBrowserSettings browser_settings;
         browser_settings.background_color = CefColorSetARGB(255, 32, 33, 36);
 
-        std::string start_url = "https://example.com";
+        std::string start_url = platform::NewTabPageUrl();
+        if (start_url.empty()) start_url = "https://example.com";
         if (auto cmd = CefCommandLine::GetGlobalCommandLine()) {
             CefCommandLine::ArgumentList args;
             cmd->GetArguments(args);
@@ -156,14 +254,20 @@ namespace shrike {
             }
         }
 
-        CefRefPtr<ShrikeClient> client(new ShrikeClient(&adblock_engine_));
+        CefRefPtr<ShrikeClient> client(new ShrikeClient(&adblock_engine_, &adblock_settings_));
         CefBrowserHost::CreateBrowser(window_info, client, start_url, browser_settings, nullptr, nullptr);
     }
 
     void ShrikeApp::OnContextCreated(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> frame,
-                                      CefRefPtr<CefV8Context> /*context*/) {
+                                      CefRefPtr<CefV8Context> context) {
         if (!frame || !frame->IsValid()) return;
         const std::string url = frame->GetURL().ToString();
+        if (IsLocalNewTabUrl(url)) {
+            adblock_settings_.LoadAllowlist();
+            adblock_settings_.LoadStats();
+            BindShrikeApi(context, &adblock_settings_);
+            return;
+        }
         if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) return;
 
         if (!cosmetic_engine_loaded_) {
@@ -173,6 +277,9 @@ namespace shrike {
                 adblock_engine_.LoadFromDirectory(filters_dir, AdblockEngine::LoadMode::CosmeticOnly);
             }
         }
+
+        adblock_settings_.MaybeRefreshAllowlist();
+        if (adblock_settings_.IsAllowlistedUrl(url)) return;
 
         const std::string css = adblock_engine_.CosmeticCssForUrl(url);
         if (!css.empty()) {

@@ -61,6 +61,10 @@ $pngSrc = Join-Path $repoRoot "resources\shrike.png"
 if (Test-Path $pngSrc) {
     Copy-Item -Force $pngSrc $resourcesDest
 }
+$newTabSrc = Join-Path $repoRoot "resources\newtab.html"
+if (Test-Path $newTabSrc) {
+    Copy-Item -Force $newTabSrc $resourcesDest
+}
 
 # Sanity check: required runtime files must be present.
 $required = @("shrike.exe", "libcef.dll", "icudtl.dat", "resources.pak")

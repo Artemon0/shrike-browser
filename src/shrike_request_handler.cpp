@@ -52,8 +52,9 @@ namespace shrike {
 
     } // namespace
 
-    ShrikeResourceRequestHandler::ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine) :
-        adblock_engine_(adblock_engine) {}
+    ShrikeResourceRequestHandler::ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine,
+                                                               AdblockSettings *adblock_settings) :
+        adblock_engine_(adblock_engine), adblock_settings_(adblock_settings) {}
 
     CefResourceRequestHandler::ReturnValue ShrikeResourceRequestHandler::OnBeforeResourceLoad(
             CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
@@ -81,14 +82,24 @@ namespace shrike {
             if (adblock_request.page_url.empty()) adblock_request.page_url = url;
         }
 
+        if (adblock_settings_ != nullptr) {
+            adblock_settings_->MaybeRefreshAllowlist();
+            if (!adblock_request.page_url.empty() && adblock_settings_->IsAllowlistedUrl(adblock_request.page_url)) {
+                return RV_CONTINUE;
+            }
+        }
+
         if (adblock_engine_->Check(adblock_request) == AdblockDecision::Block) {
+            if (adblock_settings_ != nullptr) adblock_settings_->RecordBlocked();
             return RV_CANCEL;
         }
         return RV_CONTINUE;
     }
 
-    ShrikeRequestHandler::ShrikeRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url) :
-        resource_handler_(new ShrikeResourceRequestHandler(adblock_engine)), open_url_(std::move(open_url)) {}
+    ShrikeRequestHandler::ShrikeRequestHandler(const AdblockEngine *adblock_engine,
+                                               AdblockSettings *adblock_settings, OpenUrlCallback open_url) :
+        resource_handler_(new ShrikeResourceRequestHandler(adblock_engine, adblock_settings)),
+        open_url_(std::move(open_url)) {}
 
     CefRefPtr<CefResourceRequestHandler>
     ShrikeRequestHandler::GetResourceRequestHandler(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> /*frame*/,

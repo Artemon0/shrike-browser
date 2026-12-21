@@ -22,6 +22,9 @@ A lightweight browser built on **Chromium (CEF — Chromium Embedded Framework)*
    - By default bundles AdGuard Base (2), AdGuard Social Media (4), and AdGuard Annoyances (14) filter lists with a compact 27 MB network engine footprint. The much larger Tracking Protection list (3) can be added by running the setup script with `ADGUARD_FILTERS="2 3 4 14"` or `-Filters 2,3,4,14`, at the cost of roughly 95 MB extra memory.
    - Chromium's built-in HTTP cache handles asset caching; the previous custom in-memory `FastAssetCache` was removed (it duplicated cache memory and could replay private responses unsafely). Chromium memory-reducing switches disable background networking, sync, component updates, translate, and spare renderer processes.
    - On first launch after filter updates, run `scripts/setup-adguard.ps1` or `scripts/setup-adguard.sh` to refresh the filter lists bundled next to the executable.
+   - The built-in new tab page (`resources/newtab.html`) shows cumulative blocked-request and loaded-rule counters and lets you manage a per-site allowlist. Allowlisted domains skip both network and cosmetic filtering; settings are stored in `%LOCALAPPDATA%\ShrikeBrowser\adblock_allowlist.txt` (Windows) or `~/.local/share/ShrikeBrowser/adblock_allowlist.txt` (Linux), with stats in `adblock_stats.tsv` next to it.
+
+5. **Local new tab page** with search (DuckDuckGo, Google, Bing, Yandex), quick links, and ad-blocking controls. New tabs created from the Chrome UI (Ctrl+T or the + button) and the initial launch page open `resources/newtab.html`; a command-line URL still overrides the start page.
 
 4. **History, omnibox suggestions, and downloads** are provided by Chromium's Chrome UI/profile, stored under the Shrike user data directory (`%LOCALAPPDATA%\ShrikeBrowser\UserData` on Windows, `~/.local/share/ShrikeBrowser/UserData` on Linux).
 
@@ -57,7 +60,7 @@ cmake --build build --target shrike
 # Stage a clean dist\shrike\ directory
 .\scripts\package-windows.ps1
 
-# Build dist\shrike-browser-1.0.3-windows-x64-setup.exe with Inno Setup 6 (winget install JRSoftware.InnoSetup)
+# Build dist\shrike-browser-1.0.4-windows-x64-setup.exe with Inno Setup 6 (winget install JRSoftware.InnoSetup)
 .\installer\build-installer.ps1
 ```
 
@@ -95,15 +98,15 @@ cmake --build build --target shrike
 
 ```bash
 ./scripts/package-linux.sh
-# Produces dist/shrike-browser-1.0.3-linux-x64.tar.gz and (if dpkg-deb is installed)
-# dist/shrike-browser_1.0.3_amd64.deb
+# Produces dist/shrike-browser-1.0.4-linux-x64.tar.gz and (if dpkg-deb is installed)
+# dist/shrike-browser_1.0.4_amd64.deb
 ```
 
 ## Continuous integration and releases
 
 `.github/workflows/release.yml` runs on pushes to `main`, on pushes of version tags (`v*`), and manually via `workflow_dispatch`:
 
-- **Windows job:** installs CEF, configures and builds with CMake/Ninja, stages `dist/shrike`, compiles `dist/shrike-browser-1.0.3-windows-x64-setup.exe` with Inno Setup, and uploads it as a release artifact.
+- **Windows job:** installs CEF, configures and builds with CMake/Ninja, stages `dist/shrike`, compiles `dist/shrike-browser-1.0.4-windows-x64-setup.exe` with Inno Setup, and uploads it as a release artifact.
 - **Linux job:** installs X11/gdk-pixbuf dependencies and CEF, builds, runs `scripts/package-linux.sh`, and uploads the `.tar.gz` and `.deb` artifacts.
 - **Release job:** for `v*` tags only, creates a GitHub Release and attaches all built packages.
 
@@ -111,8 +114,8 @@ cmake --build build --target shrike
 # Push the code first (this also triggers a build on main),
 # then push the version tag to publish the GitHub Release:
 git push origin main
-git tag v1.0.3
-git push origin v1.0.3
+git tag v1.0.4
+git push origin v1.0.4
 ```
 
 > If a tag was pushed in the same commit that introduced `.github/workflows/release.yml`, GitHub registers the workflow just after processing the push event and that first tag run may not appear. Push a subsequent commit/tag (or run the workflow via **Actions → Build and Release → Run workflow**).
