@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-project(shrike_browser VERSION 1.0.5 LANGUAGES C CXX)
+project(shrike_browser VERSION 1.0.6 LANGUAGES C CXX)
 
 if(WIN32)
   set(SHRIKE_PLATFORM "windows")
@@ -182,6 +182,10 @@ COPY_FILES(shrike "shrike.png" "${CMAKE_CURRENT_SOURCE_DIR}/resources"
            "$<TARGET_FILE_DIR:shrike>/resources")
 COPY_FILES(shrike "newtab.html" "${CMAKE_CURRENT_SOURCE_DIR}/resources"
            "$<TARGET_FILE_DIR:shrike>/resources")
+COPY_FILES(shrike "styles.css" "${CMAKE_CURRENT_SOURCE_DIR}/resources"
+           "$<TARGET_FILE_DIR:shrike>/resources")
+COPY_FILES(shrike "app.js" "${CMAKE_CURRENT_SOURCE_DIR}/resources"
+           "$<TARGET_FILE_DIR:shrike>/resources")
 
 # Install rules (used for Linux packaging).
 if(UNIX)
@@ -191,7 +195,7 @@ if(UNIX)
           DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
   install(FILES resources/shrike.png
           DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps")
-  install(FILES resources/newtab.html
+  install(FILES resources/newtab.html resources/styles.css resources/app.js
           DESTINATION "${CMAKE_INSTALL_DATADIR}/shrike/resources")
   install(DIRECTORY "${SHRIKE_ADGUARD_DIR}/"
           DESTINATION "${CMAKE_INSTALL_DATADIR}/shrike/resources/adguard/filters")

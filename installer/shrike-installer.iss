@@ -3,7 +3,7 @@
 ; Expects the staged distribution in ..\dist\shrike (scripts\package-windows.ps1).
 
 #define MyAppName "Shrike"
-#define MyAppVersion "1.0.5"
+#define MyAppVersion "1.0.6"
 #define MyAppPublisher "Shrike"
 #define MyAppURL "https://github.com/shrike-browser"
 #define MyAppExeName "shrike.exe"

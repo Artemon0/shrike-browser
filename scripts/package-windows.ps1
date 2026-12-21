@@ -65,6 +65,12 @@ $newTabSrc = Join-Path $repoRoot "resources\newtab.html"
 if (Test-Path $newTabSrc) {
     Copy-Item -Force $newTabSrc $resourcesDest
 }
+foreach ($asset in @("styles.css", "app.js")) {
+    $assetSrc = Join-Path $repoRoot "resources\$asset"
+    if (Test-Path $assetSrc) {
+        Copy-Item -Force $assetSrc $resourcesDest
+    }
+}
 
 # Sanity check: required runtime files must be present.
 $required = @("shrike.exe", "libcef.dll", "icudtl.dat", "resources.pak")
