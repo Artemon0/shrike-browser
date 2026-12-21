@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
-# Stages a clean, distributable Kestrel Browser directory for Windows.
-# Output: dist/kestrel/ containing kestrel.exe, the CEF runtime, locales and resources.
+# Stages a clean, distributable Shrike Browser directory for Windows.
+# Output: dist/shrike/ containing shrike.exe, the CEF runtime, locales and resources.
 
 $ErrorActionPreference = "Stop"
 
@@ -8,10 +8,10 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $repoRoot = Resolve-Path (Join-Path $scriptDir "..")
 $buildDir = Join-Path $repoRoot "build"
 $distDir = Join-Path $repoRoot "dist"
-$stageDir = Join-Path $distDir "kestrel"
+$stageDir = Join-Path $distDir "shrike"
 
-if (-not (Test-Path (Join-Path $buildDir "kestrel.exe"))) {
-    Write-Error "build\kestrel.exe not found. Run scripts\build.ps1 first."
+if (-not (Test-Path (Join-Path $buildDir "shrike.exe"))) {
+    Write-Error "build\shrike.exe not found. Run scripts\build.ps1 first."
 }
 
 if (Test-Path $stageDir) {
@@ -24,7 +24,7 @@ $excludedExtensions = @(
     ".obj", ".lib", ".exp", ".pdb", ".ilk", ".ninja", ".log", ".deps",
     ".cmake", ".txt", ".tlog", ".lastbuildstate", ".recipe", ".cache"
 )
-$excludedNames = @("kestrel.lib", "kestrel.exp", "kestrel.pdb", "kestrel.ilk", "kestrel.map")
+$excludedNames = @("shrike.lib", "shrike.exp", "shrike.pdb", "shrike.ilk", "shrike.map")
 
 Get-ChildItem -Path $buildDir -File | ForEach-Object {
     if ($excludedNames -contains $_.Name) { return }
@@ -57,13 +57,13 @@ if (Test-Path $adguardSrc) {
 } else {
     Write-Warning "AdGuard filter lists not found; run scripts\setup-adguard.ps1 before packaging."
 }
-$pngSrc = Join-Path $repoRoot "resources\kestrel.png"
+$pngSrc = Join-Path $repoRoot "resources\shrike.png"
 if (Test-Path $pngSrc) {
     Copy-Item -Force $pngSrc $resourcesDest
 }
 
 # Sanity check: required runtime files must be present.
-$required = @("kestrel.exe", "libcef.dll", "icudtl.dat", "resources.pak")
+$required = @("shrike.exe", "libcef.dll", "icudtl.dat", "resources.pak")
 foreach ($file in $required) {
     if (-not (Test-Path (Join-Path $stageDir $file))) {
         Write-Warning "Expected runtime file missing from staging: $file"

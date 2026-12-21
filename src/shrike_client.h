@@ -8,28 +8,28 @@
 #include "include/cef_display_handler.h"
 #include "include/cef_life_span_handler.h"
 #include "include/cef_load_handler.h"
-#include "kestrel_request_handler.h"
+#include "shrike_request_handler.h"
 
-namespace kestrel {
+namespace shrike {
 
     // Opens |url| as a foreground tab in the Chrome-style browser window that owns
     // |browser|. Falls back to navigating the current tab if opening a tab is not
     // available. Never opens a separate native window.
     void OpenUrlInNewTab(CefRefPtr<CefBrowser> browser, const std::string &url);
 
-    // CEF client for Chrome-style Kestrel browsers.
+    // CEF client for Chrome-style Shrike browsers.
     //
-    // Each Chrome-style tab gets its own CefBrowser and KestrelClient (created via
+    // Each Chrome-style tab gets its own CefBrowser and ShrikeClient (created via
     // CefBrowserProcessHandler::GetDefaultClient or explicitly for the first
     // browser). Popups are redirected to tabs in the existing window and new-window
     // commands are disabled so the browser never opens a second native window.
-    class KestrelClient : public CefClient,
+    class ShrikeClient : public CefClient,
                           public CefLifeSpanHandler,
                           public CefLoadHandler,
                           public CefDisplayHandler,
                           public CefCommandHandler {
     public:
-        explicit KestrelClient(const AdblockEngine *adblock_engine);
+        explicit ShrikeClient(const AdblockEngine *adblock_engine);
 
         CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override { return this; }
         CefRefPtr<CefLoadHandler> GetLoadHandler() override { return this; }
@@ -60,11 +60,11 @@ namespace kestrel {
         bool IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser> browser, int command_id) override;
 
     private:
-        CefRefPtr<KestrelRequestHandler> request_handler_;
+        CefRefPtr<ShrikeRequestHandler> request_handler_;
         std::list<CefRefPtr<CefBrowser>> browsers_;
         bool branded_ = false;
 
-        IMPLEMENT_REFCOUNTING(KestrelClient);
+        IMPLEMENT_REFCOUNTING(ShrikeClient);
     };
 
-} // namespace kestrel
+} // namespace shrike

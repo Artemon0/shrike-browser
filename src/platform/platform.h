@@ -13,7 +13,7 @@
 #include <windows.h>
 #endif
 
-namespace kestrel::platform {
+namespace shrike::platform {
 
 // Native handle used to embed a CEF browser window.
 // Windows: HWND. Linux: X11 Window (XID).
@@ -57,7 +57,7 @@ namespace kestrel::platform {
     void ShowChildWindow(NativeHandle child, bool show);
     void MoveChildWindow(NativeHandle child, int x, int y, int width, int height);
 
-    // Applies the Kestrel icon and taskbar identity to a top-level native window.
+    // Applies the Shrike icon and taskbar identity to a top-level native window.
     // Returns false if the handle is not a valid native window yet.
     bool ApplyWindowBranding(NativeHandle window);
 
@@ -71,4 +71,4 @@ namespace kestrel::platform {
     std::string Narrow(const std::wstring &wide);
 #endif
 
-} // namespace kestrel::platform
+} // namespace shrike::platform

@@ -1,13 +1,13 @@
 #!/usr/bin/env pwsh
-# Kestrel Browser — Inno Setup installer build script.
-# Stages a clean distribution (if needed) and compiles installer/kestrel-installer.iss
-# into dist/kestrel-setup.exe.
+# Shrike Browser — Inno Setup installer build script.
+# Stages a clean distribution (if needed) and compiles installer/shrike-installer.iss
+# into dist/shrike-setup.exe.
 
 $ErrorActionPreference = "Stop"
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $repoRoot = Resolve-Path (Join-Path $scriptDir "..")
-$issScript = Join-Path $scriptDir "kestrel-installer.iss"
+$issScript = Join-Path $scriptDir "shrike-installer.iss"
 
 $isccPaths = @(
     "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
@@ -31,20 +31,20 @@ if (-not $iscc) {
     exit 1
 }
 
-Write-Host "=== Kestrel Browser Installer Builder (Inno Setup) ===" -ForegroundColor Cyan
+Write-Host "=== Shrike Browser Installer Builder (Inno Setup) ===" -ForegroundColor Cyan
 Write-Host "ISCC: $iscc"
 Write-Host "Repo root: $repoRoot"
 
 $buildDir = Join-Path $repoRoot "build"
-$distDir = Join-Path $repoRoot "dist\kestrel"
-if (-not (Test-Path (Join-Path $distDir "kestrel.exe"))) {
+$distDir = Join-Path $repoRoot "dist\shrike"
+if (-not (Test-Path (Join-Path $distDir "shrike.exe"))) {
     $packager = Join-Path $repoRoot "scripts\package-windows.ps1"
-    if (-not (Test-Path (Join-Path $buildDir "kestrel.exe"))) {
-        Write-Warning "build\kestrel.exe was not found. Build the browser first:"
+    if (-not (Test-Path (Join-Path $buildDir "shrike.exe"))) {
+        Write-Warning "build\shrike.exe was not found. Build the browser first:"
         Write-Host "  .\scripts\build.ps1"
         exit 1
     }
-    Write-Host "Staging distribution into dist\kestrel ..."
+    Write-Host "Staging distribution into dist\shrike ..."
     & $packager
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Failed to stage the distribution (exit code $LASTEXITCODE)."
@@ -56,7 +56,7 @@ Write-Host "Compiling installer..." -ForegroundColor Cyan
 $exitCode = $LASTEXITCODE
 
 if ($exitCode -eq 0) {
-    $out = Join-Path $repoRoot "dist\kestrel-setup.exe"
+    $out = Join-Path $repoRoot "dist\shrike-setup.exe"
     Write-Host "Done: $out" -ForegroundColor Green
 } else {
     Write-Error "Installer build failed (exit code $exitCode)."

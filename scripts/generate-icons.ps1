@@ -1,5 +1,5 @@
-# Generates resources/kestrel.ico and resources/kestrel.png from
-# resources/kestrel_orig.png.
+# Generates resources/shrike.ico and resources/shrike.png from
+# resources/shrike_orig.png.
 # Requires Windows PowerShell with System.Drawing (runs on Windows only).
 # Usage: pwsh -File scripts/generate-icons.ps1
 
@@ -8,7 +8,7 @@ Add-Type -AssemblyName System.Drawing
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $resourcesDir = Resolve-Path (Join-Path $scriptDir "..\resources")
-$sourcePath = Join-Path $resourcesDir "kestrel_orig.png"
+$sourcePath = Join-Path $resourcesDir "shrike_orig.png"
 
 if (-not (Test-Path $sourcePath)) {
   throw "Source icon not found: $sourcePath"
@@ -50,7 +50,7 @@ function New-IconPng([int]$size) {
 
 # 256x256 PNG for Linux / desktop environments.
 $pngBytes = New-IconPng 256
-$pngPath = Join-Path $resourcesDir "kestrel.png"
+$pngPath = Join-Path $resourcesDir "shrike.png"
 [System.IO.File]::WriteAllBytes($pngPath, $pngBytes)
 Write-Host "Wrote $pngPath"
 
@@ -61,7 +61,7 @@ foreach ($s in $sizes) {
   $images += [pscustomobject]@{ Size = $s; Data = [byte[]](New-IconPng $s) }
 }
 
-$icoPath = Join-Path $resourcesDir "kestrel.ico"
+$icoPath = Join-Path $resourcesDir "shrike.ico"
 $fs = [System.IO.File]::Create($icoPath)
 $bw = New-Object System.IO.BinaryWriter($fs)
 

@@ -5,7 +5,7 @@
 #include <memory>
 #include <string>
 
-namespace kestrel {
+namespace shrike {
 
     enum class AdblockResourceType {
         Document,
@@ -73,4 +73,4 @@ namespace kestrel {
         std::unique_ptr<Impl> impl_;
     };
 
-} // namespace kestrel
+} // namespace shrike

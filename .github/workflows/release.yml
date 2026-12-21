@@ -45,7 +45,7 @@ jobs:
 
       - name: Build
         shell: pwsh
-        run: cmake --build build --target kestrel
+        run: cmake --build build --target shrike
 
       - name: Stage distribution
         shell: pwsh
@@ -62,14 +62,14 @@ jobs:
           if (-not (Test-Path $iscc)) {
             $iscc = (Get-Command ISCC.exe).Source
           }
-          & $iscc "installer\kestrel-installer.iss"
+          & $iscc "installer\shrike-installer.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: kestrel-windows-installer
-          path: dist/kestrel-setup.exe
+          name: shrike-windows-installer
+          path: dist/shrike-setup.exe
           if-no-files-found: error
 
   linux:
@@ -115,7 +115,7 @@ jobs:
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SANDBOX=OFF
 
       - name: Build
-        run: cmake --build build --target kestrel
+        run: cmake --build build --target shrike
 
       - name: Package
         run: ./scripts/package-linux.sh
@@ -123,7 +123,7 @@ jobs:
       - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:
-          name: kestrel-linux-packages
+          name: shrike-linux-packages
           path: |
             dist/*.tar.gz
             dist/*.deb
@@ -147,6 +147,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            artifacts/kestrel-windows-installer/kestrel-setup.exe
-            artifacts/kestrel-linux-packages/*.tar.gz
-            artifacts/kestrel-linux-packages/*.deb
+            artifacts/shrike-windows-installer/shrike-setup.exe
+            artifacts/shrike-linux-packages/*.tar.gz
+            artifacts/shrike-linux-packages/*.deb

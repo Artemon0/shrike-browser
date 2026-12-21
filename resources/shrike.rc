@@ -1,9 +1,9 @@
-// Kestrel Browser - application resources
+// Shrike Browser - application resources
 #define IDI_MAIN 1
 #define IDR_MAINFRAME 101
 
-IDI_MAIN ICON "kestrel.ico"
-IDR_MAINFRAME ICON "kestrel.ico"
+IDI_MAIN ICON "shrike.ico"
+IDR_MAINFRAME ICON "shrike.ico"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 1,0,0,0
@@ -18,12 +18,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "Kestrel"
-            VALUE "FileDescription", "Kestrel Browser"
+            VALUE "CompanyName", "Shrike"
+            VALUE "FileDescription", "Shrike Browser"
             VALUE "FileVersion", "1.0.0"
-            VALUE "InternalName", "kestrel"
-            VALUE "OriginalFilename", "kestrel.exe"
-            VALUE "ProductName", "Kestrel Browser"
+            VALUE "InternalName", "shrike"
+            VALUE "OriginalFilename", "shrike.exe"
+            VALUE "ProductName", "Shrike Browser"
             VALUE "ProductVersion", "1.0.0"
         END
     END

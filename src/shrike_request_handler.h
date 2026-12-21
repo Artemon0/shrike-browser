@@ -7,11 +7,11 @@
 #include "include/cef_request_handler.h"
 #include "include/cef_resource_request_handler.h"
 
-namespace kestrel {
+namespace shrike {
 
-    class KestrelResourceRequestHandler : public CefResourceRequestHandler {
+    class ShrikeResourceRequestHandler : public CefResourceRequestHandler {
     public:
-        explicit KestrelResourceRequestHandler(const AdblockEngine *adblock_engine);
+        explicit ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine);
 
         ReturnValue OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
                                          CefRefPtr<CefRequest> request, CefRefPtr<CefCallback> callback) override;
@@ -19,14 +19,14 @@ namespace kestrel {
     private:
         const AdblockEngine *adblock_engine_;
 
-        IMPLEMENT_REFCOUNTING(KestrelResourceRequestHandler);
+        IMPLEMENT_REFCOUNTING(ShrikeResourceRequestHandler);
     };
 
-    class KestrelRequestHandler : public CefRequestHandler {
+    class ShrikeRequestHandler : public CefRequestHandler {
     public:
         using OpenUrlCallback = std::function<void(CefRefPtr<CefBrowser>, const std::string &)>;
 
-        explicit KestrelRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url = nullptr);
+        explicit ShrikeRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url = nullptr);
 
         CefRefPtr<CefResourceRequestHandler>
         GetResourceRequestHandler(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame,
@@ -39,10 +39,10 @@ namespace kestrel {
                               WindowOpenDisposition target_disposition, bool user_gesture) override;
 
     private:
-        CefRefPtr<KestrelResourceRequestHandler> resource_handler_;
+        CefRefPtr<ShrikeResourceRequestHandler> resource_handler_;
         OpenUrlCallback open_url_;
 
-        IMPLEMENT_REFCOUNTING(KestrelRequestHandler);
+        IMPLEMENT_REFCOUNTING(ShrikeRequestHandler);
     };
 
-} // namespace kestrel
+} // namespace shrike

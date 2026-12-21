@@ -1,4 +1,4 @@
-#include "kestrel_request_handler.h"
+#include "shrike_request_handler.h"
 
 #include <string>
 
@@ -6,7 +6,7 @@
 #include "include/cef_frame.h"
 #include "include/cef_request.h"
 
-namespace kestrel {
+namespace shrike {
     namespace {
 
         AdblockResourceType ToAdblockResourceType(cef_resource_type_t type, const std::string &url) {
@@ -52,10 +52,10 @@ namespace kestrel {
 
     } // namespace
 
-    KestrelResourceRequestHandler::KestrelResourceRequestHandler(const AdblockEngine *adblock_engine) :
+    ShrikeResourceRequestHandler::ShrikeResourceRequestHandler(const AdblockEngine *adblock_engine) :
         adblock_engine_(adblock_engine) {}
 
-    CefResourceRequestHandler::ReturnValue KestrelResourceRequestHandler::OnBeforeResourceLoad(
+    CefResourceRequestHandler::ReturnValue ShrikeResourceRequestHandler::OnBeforeResourceLoad(
             CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
             CefRefPtr<CefCallback> /*callback*/) {
         if (adblock_engine_ == nullptr || !request) return RV_CONTINUE;
@@ -87,18 +87,18 @@ namespace kestrel {
         return RV_CONTINUE;
     }
 
-    KestrelRequestHandler::KestrelRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url) :
-        resource_handler_(new KestrelResourceRequestHandler(adblock_engine)), open_url_(std::move(open_url)) {}
+    ShrikeRequestHandler::ShrikeRequestHandler(const AdblockEngine *adblock_engine, OpenUrlCallback open_url) :
+        resource_handler_(new ShrikeResourceRequestHandler(adblock_engine)), open_url_(std::move(open_url)) {}
 
     CefRefPtr<CefResourceRequestHandler>
-    KestrelRequestHandler::GetResourceRequestHandler(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> /*frame*/,
+    ShrikeRequestHandler::GetResourceRequestHandler(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> /*frame*/,
                                                      CefRefPtr<CefRequest> /*request*/, bool /*is_navigation*/,
                                                      bool /*is_download*/, const CefString & /*request_initiator*/,
                                                      bool & /*disable_default_handling*/) {
         return resource_handler_;
     }
 
-    bool KestrelRequestHandler::OnOpenURLFromTab(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> /*frame*/,
+    bool ShrikeRequestHandler::OnOpenURLFromTab(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> /*frame*/,
                                                  const CefString &target_url, WindowOpenDisposition target_disposition,
                                                  bool /*user_gesture*/) {
         const bool wants_new_tab =
@@ -114,4 +114,4 @@ namespace kestrel {
         return true;
     }
 
-} // namespace kestrel
+} // namespace shrike

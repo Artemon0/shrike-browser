@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
-# Kestrel Browser — one-shot build script.
-# Sets up the x64 Visual Studio environment, configures CMake, and builds kestrel into build/.
+# Shrike Browser — one-shot build script.
+# Sets up the x64 Visual Studio environment, configures CMake, and builds shrike into build/.
 
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
@@ -36,7 +36,7 @@ cd /d "REPO_ROOT_PLACEHOLDER"
 call "VCVARS_PLACEHOLDER" x64
 if not exist build mkdir build
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_SANDBOX=OFF
-cmake --build build --target kestrel
+cmake --build build --target shrike
 '@
 
 $cmdContent = $cmdContent -replace 'REPO_ROOT_PLACEHOLDER', $repoRoot
@@ -54,4 +54,4 @@ if ($exitCode -ne 0) {
     Write-Error "Build failed with exit code $exitCode."
 }
 
-Write-Host "Build complete. Executable: $repoRoot\build\kestrel.exe"
+Write-Host "Build complete. Executable: $repoRoot\build\shrike.exe"

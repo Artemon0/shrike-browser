@@ -1,6 +1,6 @@
-// Kestrel Browser — standalone installer (C++20, Win32 API, no external dependencies)
+// Shrike Browser — standalone installer (C++20, Win32 API, no external dependencies)
 // Build (x64 Developer Command Prompt):
-//   cl.exe /nologo /std:c++20 /O2 /Fe:kestrel-setup.exe kestrel-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib
+//   cl.exe /nologo /std:c++20 /O2 /Fe:shrike-setup.exe shrike-installer.cpp user32.lib gdi32.lib comctl32.lib shell32.lib ole32.lib Shlwapi.lib Version.lib
 
 #define UNICODE
 #define _UNICODE
@@ -28,10 +28,10 @@
 
 namespace fs = std::filesystem;
 
-static const wchar_t* APP_NAME = L"Kestrel Browser";
+static const wchar_t* APP_NAME = L"Shrike Browser";
 static const wchar_t* APP_VERSION = L"1.0.0";
-static const wchar_t* REG_UNINST = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Kestrel Browser";
-static const wchar_t* REG_PATHS = L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\kestrel.exe";
+static const wchar_t* REG_UNINST = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Shrike Browser";
+static const wchar_t* REG_PATHS = L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\shrike.exe";
 
 static const COLORREF C_BG = RGB(24, 24, 27);
 static const COLORREF C_PANEL = RGB(32, 32, 36);
@@ -56,9 +56,9 @@ static std::wstring GetExeDir() {
 static std::wstring DefaultInstallDir() {
     wchar_t prog[MAX_PATH];
     if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_PROGRAM_FILES, nullptr, 0, prog))) {
-        return std::wstring(prog) + L"\\Kestrel Browser";
+        return std::wstring(prog) + L"\\Shrike Browser";
     }
-    return L"C:\\Program Files\\Kestrel Browser";
+    return L"C:\\Program Files\\Shrike Browser";
 }
 
 static bool IsPathEmpty(const std::wstring& dir) {
@@ -139,14 +139,14 @@ static void InstallFiles(const std::wstring& srcDir, const std::wstring& dstDir)
 static void WriteUninstaller(const std::wstring& installDir) {
     wchar_t exeDir[MAX_PATH];
     GetModuleFileNameW(nullptr, exeDir, MAX_PATH);
-    fs::path uninstallSrc = fs::path(exeDir).parent_path() / L"kestrel-uninstall.exe";
+    fs::path uninstallSrc = fs::path(exeDir).parent_path() / L"shrike-uninstall.exe";
     fs::path uninstallDst = fs::path(installDir) / L"uninstall.exe";
     if (fs::exists(uninstallSrc)) CopyFileW(uninstallSrc.c_str(), uninstallDst.c_str(), FALSE);
 
     HKEY hk;
     if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, REG_PATHS, 0, nullptr, REG_OPTION_NON_VOLATILE,
                         KEY_WRITE, nullptr, &hk, nullptr) == ERROR_SUCCESS) {
-        std::wstring exePath = installDir + L"\\kestrel.exe";
+        std::wstring exePath = installDir + L"\\shrike.exe";
         RegSetValueExW(hk, nullptr, 0, REG_SZ, (const BYTE*)exePath.c_str(),
                        (DWORD)((exePath.size() + 1) * sizeof(wchar_t)));
         RegSetValueExW(hk, L"Path", 0, REG_SZ, (const BYTE*)installDir.c_str(),
@@ -185,9 +185,9 @@ static void DoInstall() {
     std::wstring exeDir = GetExeDir();
     // Prefer the staged distribution next to the installer, then fall back to
     // a raw build directory.
-    fs::path stageDir = fs::path(exeDir) / L"dist" / L"kestrel";
-    if (!fs::exists(stageDir)) stageDir = fs::path(exeDir) / L"kestrel";
-    if (!fs::exists(stageDir)) stageDir = fs::path(exeDir).parent_path() / L"dist" / L"kestrel";
+    fs::path stageDir = fs::path(exeDir) / L"dist" / L"shrike";
+    if (!fs::exists(stageDir)) stageDir = fs::path(exeDir) / L"shrike";
+    if (!fs::exists(stageDir)) stageDir = fs::path(exeDir).parent_path() / L"dist" / L"shrike";
     if (!fs::exists(stageDir)) stageDir = fs::path(exeDir).parent_path() / L"build";
 
     if (!fs::exists(stageDir)) {
@@ -201,12 +201,12 @@ static void DoInstall() {
 
     wchar_t desktop[MAX_PATH];
     if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_DESKTOP, nullptr, 0, desktop))) {
-        std::wstring lnk = std::wstring(desktop) + L"\\Kestrel Browser.lnk";
+        std::wstring lnk = std::wstring(desktop) + L"\\Shrike Browser.lnk";
         IShellLinkW* psl;
         IPersistFile* ppf;
         if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
                                        IID_PPV_ARGS(&psl)))) {
-            psl->SetPath((dir + L"\\kestrel.exe").c_str());
+            psl->SetPath((dir + L"\\shrike.exe").c_str());
             psl->SetWorkingDirectory(dir.c_str());
             psl->QueryInterface(IID_PPV_ARGS(&ppf));
             ppf->Save(lnk.c_str(), TRUE);
@@ -228,7 +228,7 @@ static DWORD WINAPI InstallThread(LPVOID) {
 static void BrowseFolder() {
     BROWSEINFOW bi = {0};
     bi.hwndOwner = hWnd;
-    bi.lpszTitle = L"Choose the Kestrel Browser installation folder";
+    bi.lpszTitle = L"Choose the Shrike Browser installation folder";
     bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
     LPITEMIDLIST pidl = SHBrowseForFolderW(&bi);
     if (pidl) {
@@ -261,7 +261,7 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                                    DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
                                    DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
 
-            CreateWindowW(L"STATIC", L"Kestrel Browser",
+            CreateWindowW(L"STATIC", L"Shrike Browser",
                           WS_CHILD | WS_VISIBLE | SS_CENTER,
                           0, 30, cx, 40, h, nullptr, nullptr, nullptr);
 
@@ -364,10 +364,10 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR, int nShow) {
     wc.hInstance = hInst;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-    wc.lpszClassName = L"KestrelInstallerClass";
+    wc.lpszClassName = L"ShrikeInstallerClass";
     RegisterClassExW(&wc);
 
-    hWnd = CreateWindowExW(WS_EX_APPWINDOW, L"KestrelInstallerClass",
+    hWnd = CreateWindowExW(WS_EX_APPWINDOW, L"ShrikeInstallerClass",
                            APP_NAME L" " APP_VERSION L" — Setup",
                            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                            CW_USEDEFAULT, CW_USEDEFAULT, 600, 460,

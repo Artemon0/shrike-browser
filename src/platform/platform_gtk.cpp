@@ -20,7 +20,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace kestrel::platform {
+namespace shrike::platform {
     namespace {
 
         std::filesystem::path GetHomeDir() {
@@ -134,14 +134,14 @@ namespace kestrel::platform {
     } // namespace
 
     std::string UserDataDir() {
-        const std::filesystem::path dir = GetDataHome() / "KestrelBrowser" / "UserData";
+        const std::filesystem::path dir = GetDataHome() / "ShrikeBrowser" / "UserData";
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
         return dir.string();
     }
 
     std::string HistoryFilePath() {
-        const std::filesystem::path dir = GetDataHome() / "KestrelBrowser";
+        const std::filesystem::path dir = GetDataHome() / "ShrikeBrowser";
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
         return (dir / "history.tsv").string();
@@ -153,9 +153,9 @@ namespace kestrel::platform {
         const std::vector<std::filesystem::path> candidates = {
                 exe_dir / "resources" / "adguard" / "filters",
                 exe_dir / ".." / "resources" / "adguard" / "filters",
-                exe_dir / ".." / "share" / "kestrel" / "resources" / "adguard" / "filters",
+                exe_dir / ".." / "share" / "shrike" / "resources" / "adguard" / "filters",
                 cwd / "resources" / "adguard" / "filters",
-                "/usr/share/kestrel/resources/adguard/filters",
+                "/usr/share/shrike/resources/adguard/filters",
         };
         for (const auto &candidate: candidates) {
             std::error_code ec;
@@ -257,11 +257,11 @@ namespace kestrel::platform {
         const std::filesystem::path exe_dir = GetExecutableDir();
         const std::filesystem::path cwd = std::filesystem::current_path();
         const std::vector<std::filesystem::path> candidates = {
-                exe_dir / "resources" / "kestrel.png",
-                exe_dir / ".." / "resources" / "kestrel.png",
-                exe_dir / ".." / "share" / "kestrel" / "resources" / "kestrel.png",
-                cwd / "resources" / "kestrel.png",
-                "/usr/share/icons/hicolor/256x256/apps/kestrel.png",
+                exe_dir / "resources" / "shrike.png",
+                exe_dir / ".." / "resources" / "shrike.png",
+                exe_dir / ".." / "share" / "shrike" / "resources" / "shrike.png",
+                cwd / "resources" / "shrike.png",
+                "/usr/share/icons/hicolor/256x256/apps/shrike.png",
         };
 
         for (const auto &candidate: candidates) {
@@ -309,8 +309,8 @@ namespace kestrel::platform {
                             reinterpret_cast<const unsigned char *>(icon.data()), static_cast<int>(icon.size()));
 
             XClassHint hint{};
-            hint.res_name = const_cast<char *>("kestrel");
-            hint.res_class = const_cast<char *>("Kestrel");
+            hint.res_name = const_cast<char *>("shrike");
+            hint.res_class = const_cast<char *>("Shrike");
             XSetClassHint(display, xwindow, &hint);
             XFlush(display);
             return trap.Sync();
@@ -334,4 +334,4 @@ namespace kestrel::platform {
         return trap.Sync();
     }
 
-} // namespace kestrel::platform
+} // namespace shrike::platform

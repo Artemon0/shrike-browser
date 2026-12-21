@@ -1,4 +1,4 @@
-#include "kestrel_app.h"
+#include "shrike_app.h"
 
 #include <cstdio>
 #include <string>
@@ -10,10 +10,10 @@
 #include "include/cef_request_context.h"
 #include "include/cef_values.h"
 #include "include/wrapper/cef_helpers.h"
-#include "kestrel_client.h"
+#include "shrike_client.h"
 #include "platform/platform.h"
 
-namespace kestrel {
+namespace shrike {
     namespace {
 
         std::string Base64Encode(const std::string &input) {
@@ -55,8 +55,8 @@ namespace kestrel {
                     "for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);"
                     "var css=new TextDecoder('utf-8').decode(u);"
                     "var apply=function(){try{"
-                    "var s=document.getElementById('kestrel-adblock-style');"
-                    "if(!s){s=document.createElement('style');s.id='kestrel-adblock-style';"
+                    "var s=document.getElementById('shrike-adblock-style');"
+                    "if(!s){s=document.createElement('style');s.id='shrike-adblock-style';"
                     "(document.head||document.documentElement).appendChild(s);}"
                     "if(s.textContent!==css)s.textContent=css;"
                     "}catch(e){}};"
@@ -68,13 +68,13 @@ namespace kestrel {
 
     } // namespace
 
-    CefRefPtr<CefClient> KestrelApp::GetDefaultClient() {
+    CefRefPtr<CefClient> ShrikeApp::GetDefaultClient() {
         // Used by Chrome style for every tab created via the Chrome UI (Ctrl+T, the
         // new-tab button, popups that we redirect to tabs, etc.).
-        return new KestrelClient(&adblock_engine_);
+        return new ShrikeClient(&adblock_engine_);
     }
 
-    void KestrelApp::OnBeforeCommandLineProcessing(const CefString &process_type,
+    void ShrikeApp::OnBeforeCommandLineProcessing(const CefString &process_type,
                                                    CefRefPtr<CefCommandLine> command_line) {
         command_line->AppendSwitch("process-per-site");
         command_line->AppendSwitchWithValue("renderer-process-limit", "1");
@@ -97,21 +97,21 @@ namespace kestrel {
 #endif
         command_line->AppendSwitchWithValue("user-agent", "Mozilla/5.0 (" + platform_token +
                                                                   ") AppleWebKit/537.36 (KHTML, like Gecko) "
-                                                                  "Kestrel/1.0.0 Safari/537.36");
+                                                                  "Shrike/1.0.0 Safari/537.36");
 
     }
 
-    void KestrelApp::OnContextInitialized() {
+    void ShrikeApp::OnContextInitialized() {
         CEF_REQUIRE_UI_THREAD();
 
-        // The ad blocker is built into Kestrel: filter lists are parsed in the
+        // The ad blocker is built into Shrike: filter lists are parsed in the
         // browser process and requests are cancelled natively in CEF's request
         // handler. No AdGuard extension or extension service worker is loaded.
         const std::string filters_dir = platform::AdGuardFiltersDir();
         if (!filters_dir.empty()) {
             adblock_engine_.LoadFromDirectory(filters_dir, AdblockEngine::LoadMode::NetworkOnly);
         }
-        std::fprintf(stderr, "[kestrel] native ad blocker: %zu network rules loaded\n",
+        std::fprintf(stderr, "[shrike] native ad blocker: %zu network rules loaded\n",
                      adblock_engine_.NetworkRuleCount());
 
         // Enable Cloudflare 1.1.1.1 DNS-over-HTTPS by default.
@@ -127,10 +127,10 @@ namespace kestrel {
         }
 
         // Create the main window with Chromium's own (Chrome style) UI. All visible
-        // branding is overridden to Kestrel via the resource bundle handler below.
+        // branding is overridden to Shrike via the resource bundle handler below.
         CefWindowInfo window_info;
         window_info.runtime_style = CEF_RUNTIME_STYLE_CHROME;
-        CefString(&window_info.window_name) = "Kestrel";
+        CefString(&window_info.window_name) = "Shrike";
 #ifdef _WIN32
         window_info.style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE;
         window_info.ex_style = 0;
@@ -155,11 +155,11 @@ namespace kestrel {
             }
         }
 
-        CefRefPtr<KestrelClient> client(new KestrelClient(&adblock_engine_));
+        CefRefPtr<ShrikeClient> client(new ShrikeClient(&adblock_engine_));
         CefBrowserHost::CreateBrowser(window_info, client, start_url, browser_settings, nullptr, nullptr);
     }
 
-    void KestrelApp::OnContextCreated(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> frame,
+    void ShrikeApp::OnContextCreated(CefRefPtr<CefBrowser> /*browser*/, CefRefPtr<CefFrame> frame,
                                       CefRefPtr<CefV8Context> /*context*/) {
         if (!frame || !frame->IsValid()) return;
         const std::string url = frame->GetURL().ToString();
@@ -179,35 +179,35 @@ namespace kestrel {
         }
     }
 
-    bool KestrelApp::GetLocalizedString(int string_id, CefString &string) {
+    bool ShrikeApp::GetLocalizedString(int string_id, CefString &string) {
         struct BrandedString {
             const char *name;
             const char *value;
         };
         static const BrandedString kBrandedStrings[] = {
-                {"IDS_PRODUCT_NAME", "Kestrel"},
-                {"IDS_SHORT_PRODUCT_NAME", "Kestrel"},
-                {"IDS_PRODUCT_DESCRIPTION", "Kestrel Browser"},
-                {"IDS_ACCNAME_APP", "Kestrel"},
-                {"IDS_WELCOME_TO_CHROME", "Welcome to Kestrel"},
-                {"IDS_APP_MENU_YOUR_CHROME_HEADER", "Kestrel"},
-                {"IDS_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_CAPTIVE_PORTAL_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_ACCESSIBLE_BETA_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_ACCESSIBLE_DEV_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_ACCESSIBLE_CANARY_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Kestrel"},
-                {"IDS_ABOUT_VERSION_COMPANY_NAME", "Kestrel"},
-                {"IDS_ABOUT_VERSION_COPYRIGHT", "Copyright Kestrel Browser"},
-                {"IDS_PRODUCT_LOGO_ENTERPRISE_ALT_TEXT", "Kestrel"},
-                {"IDS_SHORT_PRODUCT_LOGO_ALT_TEXT", "Kestrel"},
-                {"IDS_TASK_MANAGER_TITLE", "Kestrel Task Manager"},
-                {"IDS_SETTINGS_ABOUT_PROGRAM", "About Kestrel"},
-                {"IDS_SETTINGS_GET_HELP_USING_CHROME", "Get help with Kestrel"},
-                {"IDS_SETTINGS_CUSTOMIZE_YOUR_CHROME_PROFILE", "Customize your Kestrel profile"},
-                {"IDS_SETTINGS_SIGNIN_CHROME_SIGNIN_OPTIONS_TITLE", "Kestrel sign-in options"},
-                {"IDS_SETTINGS_SIGNIN_CHROME_SIGNIN_OPTIONS_DESC", "Sign-in options for Kestrel."},
-                {"IDS_UNINSTALL_CHROME", "Uninstall Kestrel"},
+                {"IDS_PRODUCT_NAME", "Shrike"},
+                {"IDS_SHORT_PRODUCT_NAME", "Shrike"},
+                {"IDS_PRODUCT_DESCRIPTION", "Shrike Browser"},
+                {"IDS_ACCNAME_APP", "Shrike"},
+                {"IDS_WELCOME_TO_CHROME", "Welcome to Shrike"},
+                {"IDS_APP_MENU_YOUR_CHROME_HEADER", "Shrike"},
+                {"IDS_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_CAPTIVE_PORTAL_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_ACCESSIBLE_BETA_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_ACCESSIBLE_DEV_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_ACCESSIBLE_CANARY_BROWSER_WINDOW_TITLE_FORMAT", "$1 - Shrike"},
+                {"IDS_ABOUT_VERSION_COMPANY_NAME", "Shrike"},
+                {"IDS_ABOUT_VERSION_COPYRIGHT", "Copyright Shrike Browser"},
+                {"IDS_PRODUCT_LOGO_ENTERPRISE_ALT_TEXT", "Shrike"},
+                {"IDS_SHORT_PRODUCT_LOGO_ALT_TEXT", "Shrike"},
+                {"IDS_TASK_MANAGER_TITLE", "Shrike Task Manager"},
+                {"IDS_SETTINGS_ABOUT_PROGRAM", "About Shrike"},
+                {"IDS_SETTINGS_GET_HELP_USING_CHROME", "Get help with Shrike"},
+                {"IDS_SETTINGS_CUSTOMIZE_YOUR_CHROME_PROFILE", "Customize your Shrike profile"},
+                {"IDS_SETTINGS_SIGNIN_CHROME_SIGNIN_OPTIONS_TITLE", "Shrike sign-in options"},
+                {"IDS_SETTINGS_SIGNIN_CHROME_SIGNIN_OPTIONS_DESC", "Sign-in options for Shrike."},
+                {"IDS_UNINSTALL_CHROME", "Uninstall Shrike"},
                 {"IDS_NEW_TAB_TITLE", "New Tab"},
         };
 
@@ -230,11 +230,11 @@ namespace kestrel {
         return true;
     }
 
-    bool KestrelApp::GetDataResource(int /*resource_id*/, void *& /*data*/, size_t & /*data_size*/) { return false; }
+    bool ShrikeApp::GetDataResource(int /*resource_id*/, void *& /*data*/, size_t & /*data_size*/) { return false; }
 
-    bool KestrelApp::GetDataResourceForScale(int /*resource_id*/, ScaleFactor /*scale_factor*/, void *& /*data*/,
+    bool ShrikeApp::GetDataResourceForScale(int /*resource_id*/, ScaleFactor /*scale_factor*/, void *& /*data*/,
                                              size_t & /*data_size*/) {
         return false;
     }
 
-} // namespace kestrel
+} // namespace shrike

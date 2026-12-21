@@ -1,4 +1,4 @@
-#include "kestrel_client.h"
+#include "shrike_client.h"
 
 #include <algorithm>
 #include <atomic>
@@ -11,7 +11,7 @@
 #include "include/wrapper/cef_helpers.h"
 #include "platform/platform.h"
 
-namespace kestrel {
+namespace shrike {
     namespace {
 
         struct PendingTab {
@@ -86,13 +86,13 @@ namespace kestrel {
         LoadUrl(browser, url);
     }
 
-    KestrelClient::KestrelClient(const AdblockEngine *adblock_engine) :
-        request_handler_(new KestrelRequestHandler(
+    ShrikeClient::ShrikeClient(const AdblockEngine *adblock_engine) :
+        request_handler_(new ShrikeRequestHandler(
                 adblock_engine, [](CefRefPtr<CefBrowser> browser, const std::string &url) {
                     OpenUrlInNewTab(browser, url);
                 })) {}
 
-    void KestrelClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
+    void ShrikeClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
         CEF_REQUIRE_UI_THREAD();
         browsers_.push_back(browser);
         const int live = ++g_live_browsers;
@@ -102,7 +102,7 @@ namespace kestrel {
         if (handle) {
             if (platform::ApplyWindowBranding(handle)) branded_ = true;
             if (live == 1) {
-                platform::SetWindowTitle(handle, "Kestrel");
+                platform::SetWindowTitle(handle, "Shrike");
             }
         }
 
@@ -115,12 +115,12 @@ namespace kestrel {
         }
     }
 
-    bool KestrelClient::DoClose(CefRefPtr<CefBrowser> /*browser*/) {
+    bool ShrikeClient::DoClose(CefRefPtr<CefBrowser> /*browser*/) {
         CEF_REQUIRE_UI_THREAD();
         return false;
     }
 
-    void KestrelClient::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
+    void ShrikeClient::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
         CEF_REQUIRE_UI_THREAD();
         for (auto it = browsers_.begin(); it != browsers_.end(); ++it) {
             if ((*it)->IsSame(browser)) {
@@ -134,7 +134,7 @@ namespace kestrel {
         }
     }
 
-    bool KestrelClient::OnBeforePopup(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> /*frame*/, int /*popup_id*/,
+    bool ShrikeClient::OnBeforePopup(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> /*frame*/, int /*popup_id*/,
                                       const CefString &target_url, const CefString & /*target_frame_name*/,
                                       WindowOpenDisposition /*target_disposition*/, bool /*user_gesture*/,
                                       const CefPopupFeatures & /*popupFeatures*/, CefWindowInfo & /*windowInfo*/,
@@ -150,7 +150,7 @@ namespace kestrel {
         return true;
     }
 
-    void KestrelClient::OnLoadEnd(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int /*httpStatusCode*/) {
+    void ShrikeClient::OnLoadEnd(CefRefPtr<CefBrowser> browser, CefRefPtr<CefFrame> frame, int /*httpStatusCode*/) {
         CEF_REQUIRE_UI_THREAD();
         if (branded_ || !frame || !frame->IsMain() || !browser || !browser->GetHost()) return;
         const platform::NativeHandle handle =
@@ -160,7 +160,7 @@ namespace kestrel {
         }
     }
 
-    void KestrelClient::OnTitleChange(CefRefPtr<CefBrowser> browser, const CefString &title) {
+    void ShrikeClient::OnTitleChange(CefRefPtr<CefBrowser> browser, const CefString &title) {
         CEF_REQUIRE_UI_THREAD();
         const std::string page_title = title.ToString();
         const platform::NativeHandle handle =
@@ -168,24 +168,24 @@ namespace kestrel {
         if (!handle) return;
 
         if (page_title.empty()) {
-            platform::SetWindowTitle(handle, "Kestrel");
+            platform::SetWindowTitle(handle, "Shrike");
             return;
         }
-        if (page_title.ends_with(" - Kestrel")) {
+        if (page_title.ends_with(" - Shrike")) {
             platform::SetWindowTitle(handle, page_title);
         } else {
-            platform::SetWindowTitle(handle, page_title + " - Kestrel");
+            platform::SetWindowTitle(handle, page_title + " - Shrike");
         }
     }
 
-    bool KestrelClient::OnChromeCommand(CefRefPtr<CefBrowser> /*browser*/, int command_id,
+    bool ShrikeClient::OnChromeCommand(CefRefPtr<CefBrowser> /*browser*/, int command_id,
                                         cef_window_open_disposition_t /*disposition*/) {
         // Never allow Chrome UI commands that create additional native windows.
         return IsNewWindowCommand(command_id);
     }
 
-    bool KestrelClient::IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser> /*browser*/, int command_id) {
+    bool ShrikeClient::IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser> /*browser*/, int command_id) {
         return !IsNewWindowCommand(command_id);
     }
 
-} // namespace kestrel
+} // namespace shrike

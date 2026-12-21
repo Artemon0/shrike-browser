@@ -15,7 +15,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace kestrel::platform {
+namespace shrike::platform {
     namespace {
 
         std::wstring GetEnvWide(const wchar_t *name) {
@@ -57,14 +57,14 @@ namespace kestrel::platform {
     } // namespace
 
     std::string UserDataDir() {
-        const std::filesystem::path dir = GetLocalAppDataDir() / L"KestrelBrowser" / L"UserData";
+        const std::filesystem::path dir = GetLocalAppDataDir() / L"ShrikeBrowser" / L"UserData";
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
         return Narrow(dir.wstring());
     }
 
     std::string HistoryFilePath() {
-        const std::filesystem::path dir = GetLocalAppDataDir() / L"KestrelBrowser";
+        const std::filesystem::path dir = GetLocalAppDataDir() / L"ShrikeBrowser";
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);
         return Narrow((dir / L"history.tsv").wstring());
@@ -91,8 +91,8 @@ namespace kestrel::platform {
     void ConfigureProcess() {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         // Give the process its own taskbar identity so the window shows the
-        // Kestrel icon instead of being grouped under another application.
-        SetCurrentProcessExplicitAppUserModelID(L"Kestrel.Browser");
+        // Shrike icon instead of being grouped under another application.
+        SetCurrentProcessExplicitAppUserModelID(L"Shrike.Browser");
     }
 
     uint64_t NowMs() { return static_cast<uint64_t>(GetTickCount64()); }
@@ -182,7 +182,7 @@ namespace kestrel::platform {
         if (SUCCEEDED(SHGetPropertyStoreForWindow(root, IID_PPV_ARGS(&store))) && store != nullptr) {
             PROPVARIANT id;
             PropVariantInit(&id);
-            if (SUCCEEDED(InitPropVariantFromString(L"Kestrel.Browser", &id))) {
+            if (SUCCEEDED(InitPropVariantFromString(L"Shrike.Browser", &id))) {
                 store->SetValue(PKEY_AppUserModel_ID, id);
                 PropVariantClear(&id);
             }
@@ -223,4 +223,4 @@ namespace kestrel::platform {
         return out;
     }
 
-} // namespace kestrel::platform
+} // namespace shrike::platform

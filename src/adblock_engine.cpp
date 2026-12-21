@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace kestrel {
+namespace shrike {
     namespace {
 
         constexpr uint32_t TypeBit(AdblockResourceType type) {
@@ -1010,4 +1010,4 @@ namespace kestrel {
 
     size_t AdblockEngine::CosmeticRuleCount() const { return impl_ ? impl_->cosmetic_rule_count : 0; }
 
-} // namespace kestrel
+} // namespace shrike

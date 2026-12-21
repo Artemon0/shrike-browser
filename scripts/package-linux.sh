@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Packages the Linux build of Kestrel Browser into dist/:
-#   - dist/kestrel-<version>-linux-x64.tar.gz
-#   - dist/kestrel_<version>_amd64.deb (when dpkg-deb is available)
+# Packages the Linux build of Shrike Browser into dist/:
+#   - dist/shrike-<version>-linux-x64.tar.gz
+#   - dist/shrike_<version>_amd64.deb (when dpkg-deb is available)
 #
 # Expects a completed build in build/ (scripts run from the repository root).
 
@@ -11,24 +11,24 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BUILD_DIR="${REPO_ROOT}/build"
 DIST_DIR="${REPO_ROOT}/dist"
-VERSION="${KESTREL_VERSION:-1.0.0}"
+VERSION="${SHRIKE_VERSION:-1.0.0}"
 ARCH="x64"
 DEB_ARCH="amd64"
 
-if [[ ! -x "${BUILD_DIR}/kestrel" ]]; then
-  echo "build/kestrel not found. Build the project first." >&2
+if [[ ! -x "${BUILD_DIR}/shrike" ]]; then
+  echo "build/shrike not found. Build the project first." >&2
   exit 1
 fi
 
 STAGE_ROOT="$(mktemp -d)"
 trap 'rm -rf "${STAGE_ROOT}"' EXIT
-APP_DIR="${STAGE_ROOT}/kestrel"
+APP_DIR="${STAGE_ROOT}/shrike"
 
 mkdir -p "${APP_DIR}/resources"
 
 # Main executable.
-cp "${BUILD_DIR}/kestrel" "${APP_DIR}/kestrel"
-chmod +x "${APP_DIR}/kestrel"
+cp "${BUILD_DIR}/shrike" "${APP_DIR}/shrike"
+chmod +x "${APP_DIR}/shrike"
 
 # CEF runtime shared libraries and data files copied next to the binary by CMake.
 shopt -s nullglob
@@ -56,48 +56,48 @@ if [[ -d "${adguardSrc}" ]]; then
 else
   echo "Warning: AdGuard filter lists not found; run scripts/setup-adguard.sh before packaging." >&2
 fi
-if [[ -f "${REPO_ROOT}/resources/kestrel.png" ]]; then
-  cp "${REPO_ROOT}/resources/kestrel.png" "${APP_DIR}/resources/"
+if [[ -f "${REPO_ROOT}/resources/shrike.png" ]]; then
+  cp "${REPO_ROOT}/resources/shrike.png" "${APP_DIR}/resources/"
 fi
 
 mkdir -p "${DIST_DIR}"
-TARBALL="${DIST_DIR}/kestrel-${VERSION}-linux-${ARCH}.tar.gz"
-tar -C "${STAGE_ROOT}" -czf "${TARBALL}" kestrel
+TARBALL="${DIST_DIR}/shrike-${VERSION}-linux-${ARCH}.tar.gz"
+tar -C "${STAGE_ROOT}" -czf "${TARBALL}" shrike
 echo "Created ${TARBALL}"
 
 if command -v dpkg-deb >/dev/null 2>&1; then
   DEB_ROOT="${STAGE_ROOT}/deb"
   mkdir -p \
     "${DEB_ROOT}/DEBIAN" \
-    "${DEB_ROOT}/opt/kestrel" \
+    "${DEB_ROOT}/opt/shrike" \
     "${DEB_ROOT}/usr/bin" \
     "${DEB_ROOT}/usr/share/applications" \
     "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps"
 
-  cp -a "${APP_DIR}/." "${DEB_ROOT}/opt/kestrel/"
-  ln -sf /opt/kestrel/kestrel "${DEB_ROOT}/usr/bin/kestrel"
-  cp "${REPO_ROOT}/resources/kestrel.desktop" \
-     "${DEB_ROOT}/usr/share/applications/kestrel.desktop"
-  cp "${REPO_ROOT}/resources/kestrel.png" \
-     "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps/kestrel.png"
+  cp -a "${APP_DIR}/." "${DEB_ROOT}/opt/shrike/"
+  ln -sf /opt/shrike/shrike "${DEB_ROOT}/usr/bin/shrike"
+  cp "${REPO_ROOT}/resources/shrike.desktop" \
+     "${DEB_ROOT}/usr/share/applications/shrike.desktop"
+  cp "${REPO_ROOT}/resources/shrike.png" \
+     "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps/shrike.png"
 
   INSTALLED_KB="$(du -sk "${DEB_ROOT}/opt" | cut -f1)"
   cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
-Package: kestrel-browser
+Package: shrike-browser
 Version: ${VERSION}
 Section: web
 Priority: optional
 Architecture: ${DEB_ARCH}
 Depends: libgtk-3-0t64 | libgtk-3-0, libgdk-pixbuf-2.0-0t64 | libgdk-pixbuf-2.0-0, libx11-6
 Installed-Size: ${INSTALLED_KB}
-Maintainer: Kestrel Browser <kestrel@users.noreply.github.com>
+Maintainer: Shrike Browser <shrike@users.noreply.github.com>
 Description: Fast lightweight Chromium-based web browser with built-in ad blocking
- Kestrel Browser is a C++20 browser built on the Chromium Embedded Framework
+ Shrike Browser is a C++20 browser built on the Chromium Embedded Framework
  with the native Chromium UI, tabbed browsing and a built-in native AdGuard
  filter-list ad blocker.
 EOF
 
-  DEB_PATH="${DIST_DIR}/kestrel_${VERSION}_${DEB_ARCH}.deb"
+  DEB_PATH="${DIST_DIR}/shrike_${VERSION}_${DEB_ARCH}.deb"
   dpkg-deb --build "${DEB_ROOT}" "${DEB_PATH}"
   echo "Created ${DEB_PATH}"
 else

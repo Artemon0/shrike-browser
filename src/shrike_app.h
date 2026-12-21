@@ -5,14 +5,14 @@
 #include "include/cef_render_process_handler.h"
 #include "include/cef_resource_bundle_handler.h"
 
-namespace kestrel {
+namespace shrike {
 
-    class KestrelApp : public CefApp,
+    class ShrikeApp : public CefApp,
                        public CefBrowserProcessHandler,
                        public CefRenderProcessHandler,
                        public CefResourceBundleHandler {
     public:
-        KestrelApp() = default;
+        ShrikeApp() = default;
 
         CefRefPtr<CefBrowserProcessHandler> GetBrowserProcessHandler() override { return this; }
         CefRefPtr<CefRenderProcessHandler> GetRenderProcessHandler() override { return this; }
@@ -38,7 +38,7 @@ namespace kestrel {
         AdblockEngine adblock_engine_;
         bool cosmetic_engine_loaded_ = false;
 
-        IMPLEMENT_REFCOUNTING(KestrelApp);
+        IMPLEMENT_REFCOUNTING(ShrikeApp);
     };
 
-} // namespace kestrel
+} // namespace shrike

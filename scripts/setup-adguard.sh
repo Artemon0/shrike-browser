@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads the built-in AdGuard filter lists into third_party/adguard/filters.
-# Kestrel's native C++ ad blocker parses these text lists directly; the AdGuard
+# Shrike's native C++ ad blocker parses these text lists directly; the AdGuard
 # browser extension is no longer bundled or loaded.
 
 set -euo pipefail
