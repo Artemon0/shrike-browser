@@ -174,6 +174,14 @@ namespace shrike {
                                                    CefRefPtr<CefCommandLine> command_line) {
         command_line->AppendSwitch("process-per-site");
         command_line->AppendSwitchWithValue("renderer-process-limit", "1");
+        // Chromium's hardware compositor can crash in the GPU process on some
+        // drivers (notably AMD DirectComposition setups), which leaves renderers
+        // unable to create shared GPU contexts and pages painted as a solid
+        // background rectangle. Render with the software compositor instead so
+        // web content and transparency always paint correctly.
+        command_line->AppendSwitch("disable-gpu");
+        command_line->AppendSwitch("disable-gpu-compositing");
+        command_line->AppendSwitch("disable-direct-composition");
         command_line->AppendSwitch("disable-background-networking");
         command_line->AppendSwitch("disable-component-update");
         command_line->AppendSwitch("disable-domain-reliability");
