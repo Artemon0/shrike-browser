@@ -10,6 +10,7 @@
 #include "include/cef_id_mappers.h"
 #include "include/cef_request_context.h"
 #include "include/cef_values.h"
+#include "include/cef_version.h"
 #include "include/wrapper/cef_helpers.h"
 #include "shrike_client.h"
 #include "platform/platform.h"
@@ -173,15 +174,13 @@ namespace shrike {
     void ShrikeApp::OnBeforeCommandLineProcessing(const CefString &process_type,
                                                    CefRefPtr<CefCommandLine> command_line) {
         command_line->AppendSwitch("process-per-site");
-        command_line->AppendSwitchWithValue("renderer-process-limit", "1");
-        // Chromium's hardware compositor can crash in the GPU process on some
-        // drivers (notably AMD DirectComposition setups), which leaves renderers
-        // unable to create shared GPU contexts and pages painted as a solid
-        // background rectangle. Render with the software compositor instead so
-        // web content and transparency always paint correctly.
-        command_line->AppendSwitch("disable-gpu");
-        command_line->AppendSwitch("disable-gpu-compositing");
+        // Keep hardware GPU acceleration and GPU compositing enabled for smooth
+        // rendering and low CPU usage. On Windows, disabling only DirectComposition
+        // avoids swapchain crashes seen on some AMD drivers without forcing full
+        // software rasterization.
+#ifdef _WIN32
         command_line->AppendSwitch("disable-direct-composition");
+#endif
         command_line->AppendSwitch("disable-background-networking");
         command_line->AppendSwitch("disable-component-update");
         command_line->AppendSwitch("disable-domain-reliability");
@@ -199,10 +198,9 @@ namespace shrike {
 #else
         const std::string platform_token = "X11; Linux x86_64";
 #endif
-        command_line->AppendSwitchWithValue("user-agent", "Mozilla/5.0 (" + platform_token +
-                                                                  ") AppleWebKit/537.36 (KHTML, like Gecko) "
-                                                                  "Shrike/" SHRIKE_VERSION
-                                                                  " Safari/537.36");
+        command_line->AppendSwitchWithValue(
+                "user-agent", "Mozilla/5.0 (" + platform_token + ") AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" +
+                                      std::to_string(CHROME_VERSION_MAJOR) + ".0.0.0 Safari/537.36 Shrike/" SHRIKE_VERSION);
 
     }
 
@@ -281,6 +279,7 @@ namespace shrike {
             return;
         }
         if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) return;
+        if (!frame->IsMain()) return;
 
         if (!cosmetic_engine_loaded_) {
             cosmetic_engine_loaded_ = true;

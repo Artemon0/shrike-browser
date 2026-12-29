@@ -586,6 +586,56 @@ namespace shrike {
         }
 
 
+        bool ParseCosmeticExceptionDomain(std::string_view line,
+                                          std::unordered_set<std::string> &generichide_domains,
+                                          std::unordered_set<std::string> &elemhide_domains) {
+            if (line.size() < 5 || line[0] != '@' || line[1] != '@') return false;
+            const size_t dollar = line.rfind('$');
+            if (dollar == std::string_view::npos) return false;
+
+            const std::string_view options = line.substr(dollar + 1);
+            bool has_generichide = false;
+            bool has_elemhide = false;
+            bool has_document = false;
+            size_t opt_pos = 0;
+            while (opt_pos <= options.size()) {
+                const size_t comma = options.find(',', opt_pos);
+                const std::string_view raw_opt = Trim(options.substr(
+                        opt_pos, comma == std::string_view::npos ? options.size() - opt_pos : comma - opt_pos));
+                if (raw_opt == "generichide" || raw_opt == "ghide") has_generichide = true;
+                else if (raw_opt == "elemhide" || raw_opt == "ehide") has_elemhide = true;
+                else if (raw_opt == "document" || raw_opt == "doc") has_document = true;
+                if (comma == std::string_view::npos) break;
+                opt_pos = comma + 1;
+            }
+            if (!has_generichide && !has_elemhide && !has_document) return false;
+
+            std::string_view pat = Trim(line.substr(2, dollar - 2));
+            if (pat.size() >= 2 && pat[0] == '|' && pat[1] == '|') {
+                pat.remove_prefix(2);
+            } else {
+                // Only domain-anchored exceptions apply safely at host level.
+                return false;
+            }
+            const size_t stop = pat.find_first_of("^/?#");
+            std::string_view host_view = stop == std::string_view::npos ? pat : pat.substr(0, stop);
+            // Require rule to target the whole host (not just a specific subpath).
+            if (stop != std::string_view::npos && pat[stop] == '/' && stop + 1 < pat.size()) return false;
+            if (host_view.empty()) return false;
+            if (host_view.find('*') != std::string_view::npos) return false;
+            for (const char c: host_view) {
+                const unsigned char uc = static_cast<unsigned char>(c);
+                if (!(std::isalnum(uc) || c == '.' || c == '-' || c == '_')) return false;
+            }
+            std::string domain = ToLowerAscii(host_view);
+            while (!domain.empty() && domain.back() == '.') domain.pop_back();
+            if (domain.empty()) return false;
+
+            if (has_elemhide || has_document) elemhide_domains.insert(domain);
+            if (has_generichide) generichide_domains.insert(std::move(domain));
+            return true;
+        }
+
     } // namespace
 
     struct AdblockEngine::Impl {
@@ -597,6 +647,8 @@ namespace shrike {
         std::unordered_map<std::string, std::vector<uint32_t>> cosmetic_domain_index;
         std::vector<uint32_t> cosmetic_generic_ids;
         std::vector<uint32_t> cosmetic_scoped_ids;
+        std::unordered_set<std::string> generichide_domains;
+        std::unordered_set<std::string> elemhide_domains;
 
         size_t network_rule_count = 0;
         size_t cosmetic_rule_count = 0;
@@ -850,13 +902,27 @@ namespace shrike {
             if (!info.has_host()) return {};
 
             const std::vector<std::string> suffixes = HostSuffixes(info.host);
-            std::vector<uint32_t> candidates = cosmetic_generic_ids;
-            candidates.insert(candidates.end(), cosmetic_scoped_ids.begin(), cosmetic_scoped_ids.end());
+            bool skip_generic = false;
+            for (const std::string &suffix: suffixes) {
+                if (elemhide_domains.find(suffix) != elemhide_domains.end()) {
+                    return {};
+                }
+                if (generichide_domains.find(suffix) != generichide_domains.end()) {
+                    skip_generic = true;
+                }
+            }
+
+            std::vector<uint32_t> candidates;
+            if (!skip_generic) {
+                candidates = cosmetic_generic_ids;
+                candidates.insert(candidates.end(), cosmetic_scoped_ids.begin(), cosmetic_scoped_ids.end());
+            }
             for (const std::string &suffix: suffixes) {
                 const auto it = cosmetic_domain_index.find(suffix);
                 if (it == cosmetic_domain_index.end()) continue;
                 candidates.insert(candidates.end(), it->second.begin(), it->second.end());
             }
+            if (candidates.empty()) return {};
             std::sort(candidates.begin(), candidates.end());
             candidates.erase(std::unique(candidates.begin(), candidates.end()), candidates.end());
 
@@ -877,10 +943,20 @@ namespace shrike {
             std::string css;
             std::unordered_set<std::string_view> emitted;
             emitted.reserve(selected.size());
+            size_t batch_count = 0;
+            constexpr size_t kSelectorsPerBlock = 40;
             for (const std::string *selector: selected) {
                 if (excepted.find(*selector) != excepted.end()) continue;
                 if (!emitted.insert(*selector).second) continue;
+                if (batch_count > 0) css.push_back(',');
                 css.append(*selector);
+                ++batch_count;
+                if (batch_count >= kSelectorsPerBlock) {
+                    css.append("{display:none!important}\n");
+                    batch_count = 0;
+                }
+            }
+            if (batch_count > 0) {
                 css.append("{display:none!important}\n");
             }
             return css;
@@ -899,6 +975,8 @@ namespace shrike {
         impl_->cosmetic_domain_index.clear();
         impl_->cosmetic_generic_ids.clear();
         impl_->cosmetic_scoped_ids.clear();
+        impl_->generichide_domains.clear();
+        impl_->elemhide_domains.clear();
         impl_->network_rule_count = 0;
         impl_->cosmetic_rule_count = 0;
 
@@ -946,6 +1024,10 @@ namespace shrike {
                     impl_->network_rules.push_back(std::move(rule));
                     ++impl_->network_rule_count;
                 } else {
+                    if (trimmed.rfind("@@", 0) == 0) {
+                        ParseCosmeticExceptionDomain(trimmed, impl_->generichide_domains, impl_->elemhide_domains);
+                        continue;
+                    }
                     CosmeticRule rule;
                     bool recognized = false;
                     if (!ParseCosmeticRule(trimmed, rule, recognized)) {
