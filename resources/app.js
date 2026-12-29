@@ -21,7 +21,9 @@
   var form = document.getElementById("search-form");
 
   function updateEngineStatus() {
-    engineStatus.textContent = engineNames[engineSelect.value] || engineNames.ddg;
+    if (engineStatus) {
+      engineStatus.textContent = engineNames[engineSelect.value] || engineNames.ddg;
+    }
   }
 
   try {
@@ -52,12 +54,39 @@
   });
 
   var blockedEl = document.getElementById("blocked");
+  var blockedInlineEl = document.getElementById("blocked-inline");
   var rulesEl = document.getElementById("rules");
   var allowListEl = document.getElementById("allowlist");
   var allowCountEl = document.getElementById("allowlist-count");
   var allowInput = document.getElementById("allow-add");
   var allowBtn = document.getElementById("allow-add-btn");
   var allowError = document.getElementById("allow-error");
+
+  var settingsPanel = document.getElementById("settings-panel");
+  var panelBackdrop = document.getElementById("panel-backdrop");
+  var settingsToggle = document.getElementById("settings-toggle");
+  var shieldTrigger = document.getElementById("shield-trigger");
+  var settingsClose = document.getElementById("settings-close");
+
+  function setPanelOpen(open) {
+    if (!settingsPanel) return;
+    settingsPanel.hidden = !open;
+    if (panelBackdrop) panelBackdrop.hidden = !open;
+    if (settingsToggle) settingsToggle.setAttribute("aria-expanded", String(open));
+    if (shieldTrigger) shieldTrigger.setAttribute("aria-expanded", String(open));
+    if (open) {
+      renderState(true);
+    }
+  }
+
+  function togglePanel() {
+    setPanelOpen(settingsPanel && settingsPanel.hidden);
+  }
+
+  if (settingsToggle) settingsToggle.addEventListener("click", togglePanel);
+  if (shieldTrigger) shieldTrigger.addEventListener("click", togglePanel);
+  if (settingsClose) settingsClose.addEventListener("click", function () { setPanelOpen(false); });
+  if (panelBackdrop) panelBackdrop.addEventListener("click", function () { setPanelOpen(false); });
 
   function isTypingTarget(target) {
     if (!target) return false;
@@ -79,6 +108,11 @@
       return;
     }
     if (event.key === "Escape") {
+      if (settingsPanel && !settingsPanel.hidden) {
+        event.preventDefault();
+        setPanelOpen(false);
+        return;
+      }
       if (event.target === queryInput && queryInput.value) {
         event.preventDefault();
         queryInput.value = "";
@@ -90,22 +124,35 @@
     }
   });
 
+  function formatNumber(n) {
+    try {
+      return Number(n || 0).toLocaleString();
+    } catch (e) {
+      return String(n || 0);
+    }
+  }
+
   function renderState(rebuildList) {
     if (!window.shrike) {
-      allowListEl.innerHTML = '<li class="empty">Native settings bridge is not available.</li>';
-      allowCountEl.textContent = "0";
+      if (allowListEl) {
+        allowListEl.innerHTML = '<li class="empty">Native settings bridge is not available.</li>';
+      }
+      if (allowCountEl) allowCountEl.textContent = "0";
       return;
     }
     var state = { blocked: 0, rules: 0, allowlist: [] };
     try {
       state = JSON.parse(window.shrike.getState());
     } catch (e) {}
-    blockedEl.textContent = String(state.blocked || 0);
-    rulesEl.textContent = String(state.rules || 0);
+    var blockedFormatted = formatNumber(state.blocked);
+    if (blockedEl) blockedEl.textContent = blockedFormatted;
+    if (blockedInlineEl) blockedInlineEl.textContent = blockedFormatted;
+    if (rulesEl) rulesEl.textContent = formatNumber(state.rules);
     if (rebuildList === false) return;
+    if (!allowListEl) return;
     allowListEl.textContent = "";
     var list = state.allowlist || [];
-    allowCountEl.textContent = String(list.length);
+    if (allowCountEl) allowCountEl.textContent = String(list.length);
     if (list.length === 0) {
       var empty = document.createElement("li");
       empty.className = "empty";
@@ -123,7 +170,7 @@
       remove.addEventListener("click", function () {
         if (window.shrike) {
           window.shrike.removeAllowlist(domain);
-          renderState();
+          renderState(true);
         }
       });
       li.appendChild(label);
@@ -145,7 +192,7 @@
       return;
     }
     allowInput.value = "";
-    renderState();
+    renderState(true);
   }
 
   allowBtn.addEventListener("click", addDomain);
@@ -159,6 +206,6 @@
     }
   });
 
-  renderState();
+  renderState(true);
   setInterval(function () { renderState(false); }, 5000);
 })();

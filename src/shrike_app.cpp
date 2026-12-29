@@ -246,7 +246,11 @@ namespace shrike {
 #endif
 
         CefBrowserSettings browser_settings;
-        browser_settings.background_color = CefColorSetARGB(255, 32, 33, 36);
+        // Leave background_color at default (0 / transparent in windowed mode)
+        // so Chromium falls back to its standard opaque white canvas when a
+        // page leaves html/body transparent (e.g. gemini.google.com). Forcing
+        // an opaque dark background here leaks through light-mode sites.
+        browser_settings.background_color = 0;
 
         std::string start_url = platform::NewTabPageUrl();
         if (start_url.empty()) start_url = "https://example.com";

@@ -4,116 +4,136 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Shrike — New Tab</title>
+  <title>New Tab</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="new-tab">
-    <header class="masthead">
-      <div class="brand">
-        <img src="shrike.png" alt="" width="32" height="32" onerror="this.style.display='none'">
-        <h1>Shrike Browser</h1>
-      </div>
-      <p class="privacy-status"><span aria-hidden="true"></span>Private browsing · Ad blocking on</p>
-    </header>
+  <div class="ambient" aria-hidden="true"></div>
 
-    <div class="workspace">
-      <section class="search-column" aria-label="Search">
-        <p class="section-kicker">Address or search</p>
-        <form class="search" id="search-form" autocomplete="off">
+  <header class="top-bar">
+    <button type="button" class="shield-pill" id="shield-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel" title="Ad blocking settings">
+      <span class="shield-dot" aria-hidden="true"></span>
+      <span class="shield-text"><span id="blocked-inline">0</span> blocked</span>
+    </button>
+  </header>
+
+  <main class="stage">
+    <div class="hero">
+      <div class="brand">
+        <img src="shrike.png" alt="" width="44" height="44" onerror="this.style.display='none'">
+        <h1>Shrike</h1>
+      </div>
+
+      <form class="search-pill" id="search-form" autocomplete="off">
+        <div class="engine-wrap">
           <select id="engine" aria-label="Search engine">
             <option value="ddg">DuckDuckGo</option>
             <option value="google">Google</option>
             <option value="bing">Bing</option>
             <option value="yandex">Yandex</option>
           </select>
-          <input type="text" id="query" placeholder="Search or enter address" aria-label="Search" autofocus>
-          <button type="submit">Search</button>
-        </form>
-        <p class="search-hint"><kbd>/</kbd> or <kbd>Ctrl</kbd> + <kbd>K</kbd> to focus search · <kbd>Esc</kbd> to clear</p>
-
-        <nav class="quick-links" aria-label="Quick links">
-          <p class="section-kicker">Quick links</p>
-          <div class="link-list">
-            <a class="quick-link" href="https://github.com/">
-              <span class="link-mark" aria-hidden="true">G</span>
-              <span>GitHub</span>
-            </a>
-            <a class="quick-link" href="https://www.youtube.com/">
-              <span class="link-mark" aria-hidden="true">Y</span>
-              <span>YouTube</span>
-            </a>
-            <a class="quick-link" href="https://www.reddit.com/">
-              <span class="link-mark" aria-hidden="true">R</span>
-              <span>Reddit</span>
-            </a>
-            <a class="quick-link" href="https://en.wikipedia.org/">
-              <span class="link-mark" aria-hidden="true">W</span>
-              <span>Wikipedia</span>
-            </a>
-            <a class="quick-link" href="https://news.ycombinator.com/">
-              <span class="link-mark" aria-hidden="true">H</span>
-              <span>Hacker News</span>
-            </a>
-            <a class="quick-link" href="https://habr.com/">
-              <span class="link-mark" aria-hidden="true">Х</span>
-              <span>Habr</span>
-            </a>
-          </div>
-        </nav>
-      </section>
-
-      <aside class="session-note" aria-label="Browser status">
-        <div class="status-heading">
-          <span>Session</span>
-          <span class="status-dot" aria-label="Active"></span>
+          <svg class="engine-chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.5 6.5L8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <dl>
-          <div>
-            <dt>Tracking protection</dt>
-            <dd>Enabled</dd>
-          </div>
-          <div>
-            <dt>Search engine</dt>
-            <dd id="engine-status">DuckDuckGo</dd>
-          </div>
-          <div>
-            <dt>Allowlisted sites</dt>
-            <dd id="allowlist-count">0</dd>
-          </div>
-        </dl>
-      </aside>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <input type="text" id="query" placeholder="Search the web or enter address" aria-label="Search" autofocus>
+        <button type="submit" class="search-submit" aria-label="Search">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.5 10h11M11 5.5L15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <nav class="shortcuts" aria-label="Shortcuts">
+        <a class="shortcut" href="https://github.com/">
+          <span class="tile tile-github" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>
+          </span>
+          <span class="tile-label">GitHub</span>
+        </a>
+        <a class="shortcut" href="https://www.youtube.com/">
+          <span class="tile tile-youtube" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.12V8.88L15.4 12 10 15.12Z"/></svg>
+          </span>
+          <span class="tile-label">YouTube</span>
+        </a>
+        <a class="shortcut" href="https://www.reddit.com/">
+          <span class="tile tile-reddit" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm5.8 11.33c.02.15.03.3.03.45 0 2.3-2.68 4.17-5.99 4.17-3.3 0-5.98-1.87-5.98-4.17 0-.15.01-.3.03-.44a1.46 1.46 0 0 1-.82-1.31 1.47 1.47 0 0 1 2.49-1.06 7.2 7.2 0 0 1 3.92-1.24l.75-3.52a.31.31 0 0 1 .37-.24l2.44.52a1.04 1.04 0 1 1-.12.6l-2.18-.46-.67 3.14c1.49.04 2.86.5 3.9 1.24a1.47 1.47 0 0 1 2.49 1.06 1.46 1.46 0 0 1-.66 1.3Zm-8.21.45a1.04 1.04 0 1 0 2.08 0 1.04 1.04 0 0 0-2.08 0Zm5.85 2.75a.32.32 0 0 0-.45 0c-.63.63-1.81.68-2.15.68-.34 0-1.52-.05-2.15-.68a.32.32 0 0 0-.45.45c.84.84 2.27.87 2.6.87.33 0 1.76-.03 2.6-.87a.32.32 0 0 0 0-.45Zm-1.03-1.71a1.04 1.04 0 1 0 0-2.08 1.04 1.04 0 0 0 0 2.08Z"/></svg>
+          </span>
+          <span class="tile-label">Reddit</span>
+        </a>
+        <a class="shortcut" href="https://en.wikipedia.org/">
+          <span class="tile tile-wiki" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h3l3.1 11 2.9-8 2.9 8 3.1-11h2M8.2 6.5h2.3M13.5 6.5h2.3"/></svg>
+          </span>
+          <span class="tile-label">Wikipedia</span>
+        </a>
+        <a class="shortcut" href="https://news.ycombinator.com/">
+          <span class="tile tile-hn" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M7 6l5 7 5-7M12 13v5.5"/></svg>
+          </span>
+          <span class="tile-label">Hacker News</span>
+        </a>
+        <a class="shortcut" href="https://habr.com/">
+          <span class="tile tile-habr" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M7 6v12M17 6v12M7 12h10"/></svg>
+          </span>
+          <span class="tile-label">Habr</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <button type="button" class="fab-settings" id="settings-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel" title="Customize & ad blocking">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M13.9 3.6a2 2 0 0 1 2.8 2.8l-8.9 8.9-3.6.8.8-3.6 8.9-8.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+
+  <aside class="settings-panel" id="settings-panel" role="dialog" aria-modal="false" aria-labelledby="settings-title" hidden>
+    <div class="panel-header">
+      <div>
+        <h2 id="settings-title">Ad blocking &amp; privacy</h2>
+        <p class="panel-subtitle">Active · <span id="engine-status">DuckDuckGo</span> search</p>
+      </div>
+      <button type="button" class="panel-close" id="settings-close" aria-label="Close">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
 
-    <section class="blocking-panel" aria-label="Ad blocking">
-      <h2>Ad blocking</h2>
-      <div class="blocking-layout">
-        <div class="metrics" aria-label="Ad blocking statistics" aria-live="polite">
-          <div class="stat">
-            <strong id="blocked" title="Cumulative blocked network requests">0</strong>
-            <span>requests blocked</span>
-          </div>
-          <div class="stat">
-            <strong id="rules">0</strong>
-            <span>network rules loaded</span>
-          </div>
-        </div>
-
-        <div class="allowlist-manager">
-          <div class="add-row">
-            <label for="allow-add">Allowlist site</label>
-            <div class="input-row">
-              <input type="text" id="allow-add" placeholder="example.com" aria-label="Allowlist domain">
-              <button type="button" id="allow-add-btn">Add</button>
-            </div>
-          </div>
-          <div class="error" id="allow-error" role="status" aria-live="polite"></div>
-          <ul class="allowlist" id="allowlist"></ul>
-          <p class="note">Allowlisted sites are excluded from ad blocking. Reload open tabs to apply changes immediately.</p>
-        </div>
+    <div class="panel-metrics" aria-live="polite">
+      <div class="metric">
+        <strong id="blocked" title="Cumulative blocked network requests">0</strong>
+        <span>Blocked requests</span>
       </div>
-    </section>
-  </main>
+      <div class="metric">
+        <strong id="rules">0</strong>
+        <span>Network rules</span>
+      </div>
+      <div class="metric">
+        <strong id="allowlist-count">0</strong>
+        <span>Allowlisted</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <label for="allow-add">Allowlist site</label>
+      <div class="allow-row">
+        <input type="text" id="allow-add" placeholder="example.com" aria-label="Allowlist domain">
+        <button type="button" id="allow-add-btn">Add</button>
+      </div>
+      <div class="error" id="allow-error" role="status" aria-live="polite"></div>
+      <ul class="allowlist" id="allowlist"></ul>
+      <p class="panel-note">Allowlisted domains bypass ad blocking. Reload open tabs to apply changes.</p>
+    </div>
+  </aside>
+
   <script src="app.js"></script>
 </body>
 </html>
